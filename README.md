@@ -154,7 +154,7 @@ approval; repository rulesets enforce both
 ([ADR 0004](docs/adr/0004-branches-and-releases.md)). Pull requests can receive an
 advisory Codex review through the maintainer's ChatGPT subscription
 ([ADR 0034](docs/adr/0034-codex-review.md)). People and coding agents follow
-the same rules: [CLAUDE.md](CLAUDE.md).
+the same [project rules](CLAUDE.md) and [interface rules](docs/ui.md).
 
 ## License
 
