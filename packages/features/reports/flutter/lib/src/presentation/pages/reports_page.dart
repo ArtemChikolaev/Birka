@@ -450,35 +450,51 @@ class _DailyTotals extends StatelessWidget {
               ],
             ),
           ),
-          for (final (:day, :amounts) in state.visibleDays)
-            GlassListRow(
+          for (final (:day, :amounts) in state.visibleDays) ...[
+            Semantics(
               key: ValueKey(day),
-              title: reportDayLabel(day, today: state.today),
-              trailing: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth * .55,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+              expanded: state.expandedDay == day,
+              child: GlassListRow(
+                title: reportDayLabel(day, today: state.today),
+                onTap: () => context.read<ReportsCubit>().toggleDay(day),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final amount in amounts)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        key: ValueKey(amount.currency),
-                        child: AmountText(
-                          reportDayAmount(
-                            amount,
-                            hidden: HiddenAmounts.of(context),
-                          ),
-                          value: amount.minorUnits,
-                          rise: _riseOf(state.kind),
-                          style: styles.bodyStrong,
-                        ),
+                    _amounts(context, amounts, constraints.maxWidth * .55),
+                    const SizedBox(width: BirkaTokens.spaceXs),
+                    AnimatedRotation(
+                      turns: state.expandedDay == day ? .25 : 0,
+                      duration: BirkaMotion.reduced(context)
+                          ? Duration.zero
+                          : BirkaMotion.base,
+                      curve: BirkaMotion.standardCurve,
+                      child: BirkaIcon(
+                        BirkaGlyph.chevron,
+                        size: 18,
+                        color: BirkaColors.of(context).textSubtle,
                       ),
+                    ),
                   ],
                 ),
               ),
             ),
+            if (state.expandedDay == day)
+              for (final row in state.dayCategories)
+                Padding(
+                  key: ValueKey((
+                    day,
+                    categoryKey(row.category),
+                    row.total.currency,
+                  )),
+                  padding: const EdgeInsets.only(left: BirkaTokens.spaceMd),
+                  child: GlassListRow(
+                    title: row.category?.name ?? t.app.noCategory,
+                    trailing: _amounts(context, [
+                      row.total,
+                    ], constraints.maxWidth * .55),
+                  ),
+                ),
+          ],
           if (state.dailyTotals.length > reportDayPreviewCount)
             Semantics(
               key: const ValueKey('toggle'),
@@ -497,6 +513,27 @@ class _DailyTotals extends StatelessWidget {
       ),
     );
   }
+
+  Widget _amounts(BuildContext context, List<Money> amounts, double maxWidth) =>
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final amount in amounts)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                key: ValueKey(amount.currency),
+                child: AmountText(
+                  reportDayAmount(amount, hidden: HiddenAmounts.of(context)),
+                  value: amount.minorUnits,
+                  rise: _riseOf(state.kind),
+                  style: BirkaTextStyles.of(context).bodyStrong,
+                ),
+              ),
+          ],
+        ),
+      );
 }
 
 /// The last months as bars.

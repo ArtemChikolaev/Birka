@@ -360,19 +360,28 @@ class _ReportsPageState extends State<ReportsPage> {
             SectionLabel(t.reports.byDay),
             p(classes: 'text-caption', [.text(t.reports.originalCurrencies)]),
           ]),
-          for (final (:day, :amounts) in state.visibleDays)
+          for (final (:day, :amounts) in state.visibleDays) ...[
             GlassListRow(
               key: ValueKey(day),
               title: reportDayLabel(day, today: state.today),
-              trailing: span(classes: 'reports__day-amounts', [
-                for (final amount in amounts)
-                  AmountText(
-                    reportDayAmount(amount, hidden: HiddenAmounts.of(context)),
-                    key: ValueKey(amount.currency),
-                    textClass: 'text-body-strong',
-                  ),
-              ]),
+              onTap: () => cubit.toggleDay(day),
+              expanded: state.expandedDay == day,
+              chevron: true,
+              trailing: _dayAmounts(context, amounts),
             ),
+            if (state.expandedDay == day)
+              for (final row in state.dayCategories)
+                GlassListRow(
+                  key: ValueKey((
+                    day,
+                    categoryKey(row.category),
+                    row.total.currency,
+                  )),
+                  title: row.category?.name ?? t.app.noCategory,
+                  indented: true,
+                  trailing: _dayAmounts(context, [row.total]),
+                ),
+          ],
           if (state.dailyTotals.length > reportDayPreviewCount)
             button(
               classes: 'text-body-strong reports__days-toggle',
@@ -389,6 +398,16 @@ class _ReportsPageState extends State<ReportsPage> {
       ),
     ],
   );
+
+  Component _dayAmounts(BuildContext context, List<Money> amounts) =>
+      span(classes: 'reports__day-amounts', [
+        for (final amount in amounts)
+          AmountText(
+            reportDayAmount(amount, hidden: HiddenAmounts.of(context)),
+            key: ValueKey(amount.currency),
+            textClass: 'text-body-strong',
+          ),
+      ]);
 
   Component _byMonth(BuildContext context, ReportsState state) {
     final history = state.history;

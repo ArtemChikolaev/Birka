@@ -36,6 +36,7 @@ final class ReportsState {
     this.monthStart = 1,
     this.historyCategoryId,
     this.allDaysShown = false,
+    this.expandedDay,
   });
 
   /// Where the reports stand.
@@ -100,6 +101,23 @@ final class ReportsState {
   /// The part of the daily breakdown currently on screen.
   Iterable<ReportDay> get visibleDays =>
       allDaysShown ? dailyTotals : dailyTotals.take(reportDayPreviewCount);
+
+  /// The one date whose categories are open, if any.
+  final CivilDate? expandedDay;
+
+  /// Keep each currency separate, even when conversion is available.
+  late final List<CategoryTotal> dayCategories = switch (expandedDay) {
+    null => const [],
+    final day => totalsIn(null, _daysFrom(day, day), rates),
+  };
+
+  ReportsState _closeHiddenDay() {
+    if (expandedDay == null ||
+        visibleDays.any((row) => row.day == expandedDay)) {
+      return this;
+    }
+    return copyWith(expandedDay: () => null);
+  }
 
   /// Inclusive first day of the previous budget month.
   CivilDate get previousStart => monthsBefore(month, 1);
@@ -206,10 +224,12 @@ final class ReportsState {
     int? monthStart,
     String? Function()? historyCategoryId,
     bool? allDaysShown,
+    CivilDate? Function()? expandedDay,
   }) {
     return ReportsState(
       status: status ?? this.status,
       allDaysShown: allDaysShown ?? this.allDaysShown,
+      expandedDay: expandedDay == null ? this.expandedDay : expandedDay(),
       today: today ?? this.today,
       month: month ?? this.month,
       kind: kind ?? this.kind,
@@ -280,7 +300,17 @@ class ReportsCubit extends Cubit<ReportsState> {
   }
 
   /// Opens or closes the daily totals for this month and report kind.
-  void toggleDays() => emit(state.copyWith(allDaysShown: !state.allDaysShown));
+  void toggleDays() => emit(
+    state.copyWith(allDaysShown: !state.allDaysShown)._closeHiddenDay(),
+  );
+
+  /// Reveal a date's categories or close the currently open date.
+  void toggleDay(CivilDate day) {
+    if (!state.visibleDays.any((row) => row.day == day)) return;
+    emit(
+      state.copyWith(expandedDay: () => state.expandedDay == day ? null : day),
+    );
+  }
 
   /// Changes only the six-month chart without rereading the ledger.
   void historyCategoryChanged(String? id) {
@@ -331,6 +361,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         allDaysShown: kind != null || (month != null && month != state.month)
             ? false
             : null,
+        expandedDay: () => null,
         historyCategoryId: kind != null ? () => null : null,
         days: const [],
       ),
@@ -367,7 +398,7 @@ class ReportsCubit extends Cubit<ReportsState> {
           from: monthsBefore(month, Report.monthCount - 1),
           to: lastDayOf(month),
         ),
-        (days) => state.copyWith(days: days),
+        (days) => state.copyWith(days: days)._closeHiddenDay(),
       ),
     ];
   }

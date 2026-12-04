@@ -44,6 +44,7 @@ class GlassListRow extends StatelessComponent {
     this.entering = false,
     this.picked = false,
     this.chevron = false,
+    this.expanded,
     this.action,
     super.key,
   });
@@ -92,6 +93,9 @@ class GlassListRow extends StatelessComponent {
   /// page does.
   final bool chevron;
 
+  /// Disclosure state for a button that opens or closes more rows.
+  final bool? expanded;
+
   /// A button of its own after a row with [href] or [onTap].
   final Component? action;
 
@@ -132,6 +136,9 @@ class GlassListRow extends StatelessComponent {
           BirkaIcon(BirkaGlyph.chevron),
         ]),
     ];
+    final attributes = <String, String>{
+      if (expanded != null) 'aria-expanded': '$expanded',
+    };
     final action = this.action;
     final onTap = this.onTap;
     final leaving = onTap == null
@@ -150,6 +157,7 @@ class GlassListRow extends StatelessComponent {
           button(
             classes: 'glass-row__link',
             type: ButtonType.button,
+            attributes: attributes,
             onClick: onTap,
             content,
           ),
@@ -168,6 +176,7 @@ class GlassListRow extends StatelessComponent {
       return button(
         classes: 'glass-row glass-row--action$indent',
         type: ButtonType.button,
+        attributes: attributes,
         onClick: onTap,
         content,
       );
@@ -289,6 +298,9 @@ class GlassListRow extends StatelessComponent {
         'display': 'flex',
         'flex': 'none',
       },
+    ),
+    css('[aria-expanded="true"] > .glass-row__chevron').styles(
+      raw: {'transform': 'rotate(90deg)'},
     ),
     css('.glass-row__chevron .birka-icon').styles(
       raw: {'height': '18px', 'width': '18px'},
