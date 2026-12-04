@@ -15,6 +15,7 @@
   header { justify-content: space-between; margin-bottom: 18px }
   h1 { margin: 0; font: 800 30px Manrope,sans-serif }
   h2 { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--color-text-muted); margin: 18px 4px 6px }
+  input { width:100%; margin-bottom:14px; background:var(--color-surface-raised); border:1px solid var(--color-hairline); border-radius:var(--radius-lg); padding:14px; color:inherit; font:inherit }
   .filters { flex-wrap: wrap; gap: 5px }
   button { font: inherit; color: inherit; cursor: pointer }
   .filters button,.plus { background: var(--color-surface-raised); border: 1px solid var(--color-hairline); border-radius: var(--radius-pill); padding: 9px 12px; font-size: 13px; font-weight: 650 }
@@ -43,6 +44,7 @@
 <main>
 <header><h1>Долги</h1><span class="plus" aria-label="Новый долг">+</span></header>
 <div class="layout"><div>
+  <input type="search" placeholder="Имя или пометка" aria-label="Имя или пометка">
   <div class="filters" role="group" aria-label="Срок возврата">
     <button data-filter="all" aria-pressed="true">Все</button><button data-filter="due" aria-pressed="false">Срок наступил</button><button data-filter="week" aria-pressed="false">Через 1–7 дней</button>
   </div>
@@ -58,26 +60,42 @@
   // A synthetic ledger on November 25, 2026. Offsets are civil days from today.
   const debts = [
     {side:0, who:'Лена', offset:-2, label:'срок был 23 ноября', left:3200, original:5000},
-    {side:0, who:'Саша', offset:0, label:'срок сегодня', left:1500},
+    {side:0, who:'Саша', about:'коллега', offset:0, label:'срок сегодня', left:1500},
     {side:1, who:'Илья', offset:0, label:'срок сегодня', left:900},
-    {side:1, who:'Вера', offset:7, label:'до 2 декабря', left:2400},
+    {side:1, who:'Саша', about:'сосед', offset:7, label:'до 2 декабря', left:2400},
     {side:0, who:'Дима', offset:null, label:'с 10 ноября', left:1800},
-    {side:1, who:'Лиза', closed:true, offset:-4, label:'отдали 21 ноября', left:0, original:1000},
+    {side:1, who:'Саша', about:'коллега', closed:true, offset:-4, label:'отдали 21 ноября', left:0, original:1000},
   ];
   const titles = ['Мне должны','Мои долги'];
   const money = x => x.toLocaleString('ru-RU') + ' ₽';
   function row(d) {
     const due = !d.closed && d.offset !== null && d.offset <= 0;
-    return '<div class="row"><span class="mark">' + d.who[0] + '</span><div class="name"><b>' + d.who + '</b><small class="' + (due?'due':'') + '">' + d.label + '</small></div><div class="amount"><b class="' + (d.side === 0?'owed':'') + '">' + money(d.closed ? d.original : d.left) + '</b>' + (d.original && !d.closed?'<small>из ' + money(d.original) + '</small>':'') + '</div><span class="muted">›</span></div>';
+    return '<div class="row"><span class="mark">' + d.who[0] + '</span><div class="name"><b>' + [d.who,d.about].filter(Boolean).join(' · ') + '</b><small class="' + (due?'due':'') + '">' + d.label + '</small></div><div class="amount"><b class="' + (d.side === 0?'owed':'') + '">' + money(d.closed ? d.original : d.left) + '</b>' + (d.original && !d.closed?'<small>из ' + money(d.original) + '</small>':'') + '</div><span class="muted">›</span></div>';
   }
   function show(filter) {
     document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',b.dataset.filter === filter));
-    const open = debts.filter(d => !d.closed && (filter === 'all' || (d.offset !== null && (filter === 'due' ? d.offset <= 0 : d.offset > 0 && d.offset <= 7))));
+    const key = s => s.trim().toLowerCase().replaceAll('ё','е');
+    const query = key(input.value);
+    const matches = debts.filter(d => query.split(/\s+/).every(word => key(d.who+' '+(d.about||'')).includes(word)));
+    const closed = filter === 'all' ? matches.filter(d => d.closed) : [];
+    const open = matches.filter(d => !d.closed && (filter === 'all' || (d.offset !== null && (filter === 'due' ? d.offset <= 0 : d.offset > 0 && d.offset <= 7))));
     const sides = titles.map((_,side) => open.filter(d => d.side === side));
     document.querySelector('#totals').innerHTML = sides.map((ds,i) => '<div class="glass total"><small>' + titles[i] + '</small><strong class="' + (i===0 && ds.length?'owed':'') + '">' + money(ds.reduce((a,d) => a+d.left,0)) + '</strong><small>' + ds.length + (ds.length===2||ds.length===3?' человека':' человек') + '</small></div>').join('');
-    document.querySelector('#rows').innerHTML = sides.map((ds,i) => ds.length ? '<section><h2>' + titles[i] + '</h2><div class="glass">' + ds.map(row).join('') + '</div></section>' : '').join('') + (filter === 'all' ? '<details><summary>Закрытые · 1</summary>' + row(debts.at(-1)) + '</details>' : '');
+    const groups = sides.map((ds,i) => ds.length
+      ? '<section><h2>'+titles[i]+'</h2><div class="glass">'+ds.map(row).join('')+'</div></section>'
+      : '').join('');
+    const heading = 'Закрытые · '+closed.length;
+    const settled = '<div class="glass">'+closed.map(row).join('')+'</div>';
+    const history = !closed.length ? '' : query
+      ? '<section><h2>'+heading+'</h2>'+settled+'</section>'
+      : '<details><summary>'+heading+'</summary>'+settled+'</details>';
+    const empty = query ? 'По этому запросу долгов не найдено.' : 'Нет открытых долгов с таким сроком.';
+    document.querySelector('#rows').innerHTML = (groups + history) || '<p>'+empty+'</p>';
   }
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => show(b.dataset.filter));
+  const input = document.querySelector('input');
+  input.value = 'Саша';
+  input.oninput = () => show(document.querySelector('[aria-pressed=true]').dataset.filter);
   show('all');
 </script>
 </html>
