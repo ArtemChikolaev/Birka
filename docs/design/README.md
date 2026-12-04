@@ -276,8 +276,11 @@ Opening a payment and returning keeps the chosen period and visible rows.
 In **Reports**, the daily breakdown shows the three latest dates with expenses
 or income in the selected budget month. **All days** opens the rest, newest
 first. Each date lists its totals in the original currencies, including when
-exchange rates are unavailable. Switching month or report kind returns to
-three dates. The breakdown follows the eye that hides amounts.
+exchange rates are unavailable. Tap a date to see its categories, largest
+first within each currency. A category can appear in several currencies.
+Uncategorized amounts have their own row. Tap again to close it or choose
+another date. Switching month or report kind returns to three collapsed
+dates. The eye hides both daily totals and category amounts.
 
 [Interactive mockup](mockups/report-daily-totals.html) ·
 [Phone preview](mockups/45-report-days-phone.png) ·
