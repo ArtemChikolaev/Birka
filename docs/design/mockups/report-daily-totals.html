@@ -29,6 +29,12 @@
   .row b { display:block; text-align:right; font-variant-numeric:tabular-nums }
   p { font-size:13px; margin:var(--space-xxs) 0 var(--space-xs) }
   ul { list-style:none; padding:0 }
+  .day { width:100%; text-align:left }
+  .day span:first-child { flex:1 }
+  .day::after { content:'›'; color:var(--color-text-muted) }
+  .day[aria-expanded=true]::after { transform:rotate(90deg) }
+  li + li { border-top:1px solid var(--color-hairline) }
+  .parts { padding-left:var(--space-md); color:var(--color-text-muted); font-size:14px }
   .toggle { color:var(--color-accent); font-weight:600; width:100% }
   @media(min-width:901px) { main { padding-top:40px } .body { grid-template-columns:1fr 1fr; gap:var(--space-xl) } .ring { margin-top:var(--space-lg); width:196px; height:196px } }
 </style>
@@ -50,7 +56,15 @@
     expense: {total:'12 000 ₽',categories:[['Продукты','8 000 ₽'],['Кафе','4 000 ₽']],days:[[27,'1 800 ₽','12 $'],[25,'1 250 ₽'],[23,'750 ₽'],[19,'4 200 ₽'],[16,'2 800 ₽']]},
     income: {total:'65 000 ₽',categories:[['Зарплата','60 000 ₽'],['Подработка','5 000 ₽']],days:[[20,'5 000 ₽'],[5,'60 000 ₽']]}
   };
-  let kind='expense', expanded=false;
+  const parts = {
+    expense: {
+      27:[['Продукты','1 000 ₽'],['Кафе','800 ₽'],['Кафе','12 $']],
+      25:[['Продукты','1 250 ₽']],23:[['Продукты','750 ₽']],
+      19:[['Продукты','2 200 ₽'],['Кафе','2 000 ₽']],16:[['Продукты','2 800 ₽']]
+    },
+    income: {20:[['Подработка','5 000 ₽']],5:[['Зарплата','60 000 ₽']]}
+  };
+  let kind='expense', expanded=false, selected=27;
   function row(name,values,tag) {
     const el=document.createElement(tag);
     el.className='row';
@@ -66,12 +80,28 @@
     document.querySelector('#total').textContent=d.total;
     document.querySelector('.ring').style.setProperty('--share',kind==='expense'?'66.7%':'92.3%');
     document.querySelector('#categories').replaceChildren(...d.categories.map(([n,a])=>row(n,[a],'div')));
-    document.querySelector('#days').replaceChildren(...d.days.slice(0,expanded?d.days.length:3).map(([day,...values])=>row(day+' ноября',values,'li')));
+    const days=d.days.slice(0,expanded?d.days.length:3);
+    if (!days.some(([day])=>day===selected)) selected=null;
+    document.querySelector('#days').replaceChildren(...days.map(([day,...values])=>{
+      const item=document.createElement('li');
+      const button=row(day+' ноября',values,'button');
+      button.classList.add('day');
+      button.setAttribute('aria-expanded',day===selected);
+      button.onclick=()=>{selected=day===selected?null:day;draw()};
+      item.append(button);
+      if(day===selected){
+        const list=document.createElement('ul');
+        list.className='parts';
+        for(const [name,amount] of parts[kind][day]) list.append(row(name,[amount],'li'));
+        item.append(list);
+      }
+      return item;
+    }));
     toggle.hidden=d.days.length<=3;
     toggle.textContent=expanded?'Свернуть':'Все дни';
     toggle.setAttribute('aria-expanded',expanded);
   }
-  for(const button of document.querySelectorAll('[data-kind]')) button.onclick=()=>{if(kind!==button.dataset.kind){kind=button.dataset.kind;expanded=false;draw()}};
+  for(const button of document.querySelectorAll('[data-kind]')) button.onclick=()=>{if(kind!==button.dataset.kind){kind=button.dataset.kind;expanded=false;selected=null;draw()}};
   document.querySelector('.toggle').onclick=()=>{expanded=!expanded;draw()};
   draw();
 </script>

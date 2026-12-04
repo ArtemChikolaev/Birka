@@ -203,6 +203,16 @@ void main() {
         find.text(formatMoney(Money(125, Currency.usd))),
         findsNComponents(4),
       );
+      final dollars = find.text(formatMoney(Money(125, Currency.usd)));
+      await toggle('2 октября');
+      expect(dollars, findsNComponents(5));
+      await toggle('5 октября');
+      expect(dollars, findsNComponents(5));
+      await toggle('5 октября');
+      expect(dollars, findsNComponents(4));
+      await toggle('2 октября');
+      await hideAmounts(tester);
+      expect(dollars, findsNothing);
       await toggle(t.reports.fewerDays);
       expect(find.text('2 октября'), findsNothing);
     },

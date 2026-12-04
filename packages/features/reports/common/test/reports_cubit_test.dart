@@ -131,6 +131,76 @@ void main() {
     },
   );
 
+  test(
+    'a day groups edits by category and original currency',
+    () async {
+      repository.days[CategoryKind.expense] = [
+        testDay('Food', october, rub(42)),
+        testDay('Food', october, rub(15)),
+        testDay('Food', october, usd(20)),
+        CategoryDayTotal(null, october, rub(100)),
+        testDay('Other', october.addDays(1), rub(500)),
+      ];
+      final cubit = await open();
+      final reads = repository.asked.length;
+      repository
+        ..rates = RateBook([
+          DayRates(october, {'USD': Decimal.fromInt(90)}),
+        ])
+        ..changed();
+      await settle();
+      cubit.toggleDay(october);
+      expect(
+        cubit.state.dayCategories.map((row) => (row.category?.name, row.total)),
+        [
+          (null, rub(100)),
+          ('Food', rub(57)),
+          ('Food', usd(20)),
+        ],
+      );
+      repository.days[CategoryKind.expense]!.add(
+        testDay('Food', october, rub(1)),
+      );
+      repository.changedRows();
+      await settle();
+      expect(cubit.state.dayCategories[1].total, rub(58));
+      cubit.toggleDay(october.addDays(1));
+      expect(cubit.state.dayCategories.single.total, rub(500));
+      cubit.toggleDay(october.addDays(1));
+      expect(cubit.state.dayCategories, isEmpty);
+      expect(repository.asked, hasLength(reads));
+      cubit.toggleDay(october);
+      await cubit.kindChanged(CategoryKind.income);
+      await settle();
+      expect(cubit.state.expandedDay, isNull);
+      cubit.toggleDay(october);
+      expect(cubit.state.dayCategories.single.category?.name, 'Salary');
+      await cubit.monthChanged(september);
+      await settle();
+      expect(cubit.state.expandedDay, isNull);
+    },
+  );
+
+  test('a hidden day stays closed when it returns to the list', () async {
+    repository.days[CategoryKind.expense] = [
+      for (var i = 0; i < 4; i++) testDay('Food', october.addDays(i), rub(10)),
+    ];
+    final cubit = await open();
+    cubit.toggleDay(october);
+    expect(cubit.state.expandedDay, isNull);
+    cubit
+      ..toggleDays()
+      ..toggleDay(october)
+      ..toggleDays()
+      ..toggleDays();
+    expect(cubit.state.expandedDay, isNull);
+    cubit.toggleDay(october);
+    repository.days[CategoryKind.expense]!.removeAt(0);
+    repository.changedRows();
+    await settle();
+    expect(cubit.state.expandedDay, isNull);
+  });
+
   test('reads the months of the report', () async {
     await open();
 

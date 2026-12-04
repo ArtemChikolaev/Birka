@@ -169,6 +169,17 @@ void main() {
         find.text(formatMoney(Money(125, Currency.usd))),
         findsNWidgets(4),
       );
+      final dollars = find.text(formatMoney(Money(125, Currency.usd)));
+      await toggle('2 октября');
+      expect(dollars, findsNWidgets(5));
+      await toggle('5 октября');
+      expect(dollars, findsNWidgets(5));
+      await toggle('5 октября');
+      expect(dollars, findsNWidgets(4));
+      await toggle('2 октября');
+      hidden.value = true;
+      await tester.pumpAndSettle();
+      expect(dollars, findsNothing);
       await toggle(t.reports.fewerDays);
       expect(find.text('2 октября'), findsNothing);
     },
