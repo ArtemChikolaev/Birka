@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:debts_common/src/domain/debt.dart';
 import 'package:debts_common/src/domain/debts_repository.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ledger/ledger.dart';
 import 'package:meta/meta.dart';
 import 'package:money/money.dart';
@@ -56,6 +57,7 @@ final class DebtsState {
     required this.status,
     required this.today,
     this.filter = DebtDueFilter.all,
+    this.query = '',
     this.debts = const [],
     this.people = const [],
     this.base = Currency.rub,
@@ -70,6 +72,12 @@ final class DebtsState {
 
   /// The selected scope of the list. A debt card can open any debt by ID.
   final DebtDueFilter filter;
+
+  /// The text as entered, retained when the date filter or ledger changes.
+  final String query;
+
+  /// Whether the list is narrowed by a person search.
+  bool get searching => query.trim().isNotEmpty;
 
   /// Every debt that has anything to show.
   final List<Debt> debts;
@@ -93,17 +101,36 @@ final class DebtsState {
   /// The open debts that the person owes: the nearest day first.
   List<Debt> get mine => _open(DebtSide.borrowed);
 
-  /// The open debts on each side matching the selected due dates.
-  List<Debt> get visibleOwed => _open(DebtSide.lent, filter: filter);
-
-  /// The open debts the person owes within the selected dates.
-  List<Debt> get visibleMine => _open(DebtSide.borrowed, filter: filter);
+  /// Apply both filters to the directory only. The More summary and debt
+  /// cards still use the full ledger. Never include phone numbers in search.
+  VisibleDebts get visible {
+    final descriptions = {
+      for (final person in people) person.id: person.about.trim(),
+    };
+    final words = searchKey(query).split(RegExp(r'\s+'));
+    final matches = searching
+        ? debts.where((debt) {
+            final about = descriptions[debt.personId] ?? '';
+            final key = searchKey('${debt.name} $about');
+            return words.every(key.contains);
+          }).toList()
+        : debts;
+    return VisibleDebts._(
+      _open(DebtSide.lent, source: matches, filter: filter),
+      _open(DebtSide.borrowed, source: matches, filter: filter),
+      filter == DebtDueFilter.all ? _settled(matches) : const [],
+      descriptions,
+      base,
+    );
+  }
 
   /// The settled debts, the latest first.
-  List<Debt> get closed => debts.where((debt) => debt.closed).toList()
-    ..sort(
-      (a, b) => _laterFirst(a.closedOn, b.closedOn),
-    );
+  List<Debt> get closed => _settled(debts);
+
+  static List<Debt> _settled(List<Debt> debts) =>
+      debts.where((debt) => debt.closed).toList()..sort(
+        (a, b) => _laterFirst(a.closedOn, b.closedOn),
+      );
 
   /// What others owe the person in [base], or `null` while a rate is
   /// missing.
@@ -116,20 +143,18 @@ final class DebtsState {
   Money? inBase(Debt debt) =>
       debt.currency == base ? null : rates.convert(debt.left, base);
 
-  /// Whether any visible open balance needs conversion to the base currency.
-  bool get hasOtherCurrencies => debts.any(
-    (debt) =>
-        !debt.closed && debt.currency != base && filter._includes(debt, today),
-  );
-
   /// Whether there is no debt to show.
   bool get isEmpty => debts.isEmpty;
 
   /// The debt [id], when it is among [debts].
   Debt? debt(String id) => debts.where((debt) => debt.id == id).firstOrNull;
 
-  List<Debt> _open(DebtSide side, {DebtDueFilter filter = DebtDueFilter.all}) =>
-      debts
+  List<Debt> _open(
+    DebtSide side, {
+    List<Debt>? source,
+    DebtDueFilter filter = DebtDueFilter.all,
+  }) =>
+      (source ?? debts)
           .where(
             (debt) =>
                 !debt.closed &&
@@ -162,6 +187,7 @@ final class DebtsState {
       other.status == status &&
       other.today == today &&
       other.filter == filter &&
+      other.query == query &&
       other.base == base &&
       identical(other.rates, rates) &&
       _same(other.debts, debts) &&
@@ -172,11 +198,49 @@ final class DebtsState {
     status,
     today,
     filter,
+    query,
     base,
     rates,
     Object.hashAll(debts),
     Object.hashAll(people),
   );
+}
+
+/// Rows and labels shared by both debt directories.
+final class VisibleDebts {
+  const VisibleDebts._(
+    this.owed,
+    this.mine,
+    this.closed,
+    this._descriptions,
+    this._base,
+  );
+
+  /// Matching open debts owed to the user.
+  final List<Debt> owed;
+
+  /// Matching open debts owed by the user.
+  final List<Debt> mine;
+
+  /// Matching settled debts under All.
+  final List<Debt> closed;
+
+  final Map<String, String> _descriptions;
+  final Currency _base;
+
+  /// Include the description so namesakes can be distinguished.
+  String titleOf(Debt debt) {
+    final about = _descriptions[debt.personId] ?? '';
+    return about.isEmpty ? debt.name : '${debt.name} · $about';
+  }
+
+  /// Whether neither open nor settled debts match.
+  bool get isEmpty => owed.isEmpty && mine.isEmpty && closed.isEmpty;
+
+  /// Whether a displayed open balance needs conversion.
+  bool get hasOtherCurrencies =>
+      owed.any((d) => d.currency != _base) ||
+      mine.any((d) => d.currency != _base);
 }
 
 /// Counts a person once across currencies. A legacy debt without a person
@@ -235,6 +299,9 @@ final class DebtsCubit extends Cubit<DebtsState> {
   var _baseRead = false;
   Currency? _main;
 
+  /// Search the current directory without changing the date scope.
+  void queryChanged(String query) => _update(query: query);
+
   /// Changes the date scope without changing the ledger.
   void selectFilter(DebtDueFilter filter) {
     if (isClosed) return;
@@ -266,11 +333,12 @@ final class DebtsCubit extends Cubit<DebtsState> {
         status: DebtsStatus.failed,
         today: state.today,
         filter: state.filter,
+        query: state.query,
       ),
     );
   }
 
-  void _update({DebtDueFilter? filter}) {
+  void _update({DebtDueFilter? filter, String? query}) {
     final debts = _debts;
     if (debts == null || !_baseRead || isClosed) return;
     emit(
@@ -278,6 +346,7 @@ final class DebtsCubit extends Cubit<DebtsState> {
         status: DebtsStatus.ready,
         today: _repository.today(),
         filter: filter ?? state.filter,
+        query: query ?? state.query,
         debts: debts,
         people: _people,
         base: _base ?? _main ?? Currency.rub,

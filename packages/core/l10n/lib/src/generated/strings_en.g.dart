@@ -604,6 +604,15 @@ class Translations$debts$en {
   /// en: 'Done'
   String get done => 'Done';
 
+  /// en: 'Name or description'
+  String get search => 'Name or description';
+
+  /// en: 'Clear search'
+  String get clearSearch => 'Clear search';
+
+  /// en: 'No debts match this search.'
+  String get noMatches => 'No debts match this search.';
+
   late final Translations$debts$dueFilter$en dueFilter =
       Translations$debts$dueFilter$en.internal(_root);
 
@@ -6935,6 +6944,9 @@ extension on Translations {
           'debts.toMore' => 'More',
           'debts.close' => 'Close',
           'debts.done' => 'Done',
+          'debts.search' => 'Name or description',
+          'debts.clearSearch' => 'Clear search',
+          'debts.noMatches' => 'No debts match this search.',
           'debts.dueFilter.all' => 'All',
           'debts.dueFilter.due' => 'Due now',
           'debts.dueFilter.week' => 'In 1–7 days',
@@ -7229,13 +7241,13 @@ extension on Translations {
           'help.idea' => 'Suggest an idea',
           'help.ideaText' => 'Tell what Birka lacks',
           'help.github' => 'Bugs and ideas on GitHub',
+          _ => null,
+        } ??
+        switch (path) {
           'help.githubText' => 'Public: leave out amounts and account names',
           'help.letterTitle' => 'A letter to the developer',
           'help.letterText' =>
             'Your mail app opens with this letter. It holds only what you see below, and you can add to it.',
-          _ => null,
-        } ??
-        switch (path) {
           'help.to' => 'To',
           'help.subject' => 'Subject',
           'help.letterPrivacy' =>
@@ -8182,6 +8194,9 @@ extension on Translations {
             ({required Object category}) =>
                 'The limit on «${category}» is gone',
           'limits.form.failed' => 'Could not save. Please try again.',
+          _ => null,
+        } ??
+        switch (path) {
           'limits.suggestions.title' => 'Limits from averages',
           'limits.suggestions.text' =>
             ({
@@ -8192,9 +8207,6 @@ extension on Translations {
                 'The average spending of ${from} to ${to}, rounded up to ${step}. Checked are the categories whose spending is alike every month.',
           'limits.suggestions.average' =>
             ({required Object amount}) => '${amount} on average',
-          _ => null,
-        } ??
-        switch (path) {
           'limits.suggestions.jumps' =>
             ({required Object least, required Object most}) =>
                 'jumps: from ${least} to ${most}',
@@ -9163,12 +9175,12 @@ extension on Translations {
           'settings.deviceLanguage' => 'Same as the device',
           'settings.english' => 'English',
           'settings.russian' => 'Русский',
-          'settings.baseCurrency' => 'Base currency',
-          'settings.firstAccountCurrency' => 'First account',
-          'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',
           _ => null,
         } ??
         switch (path) {
+          'settings.baseCurrency' => 'Base currency',
+          'settings.firstAccountCurrency' => 'First account',
+          'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',
           'settings.security' => 'Security',
           'settings.hideAmounts' => 'Hide amounts',
           'settings.onLaunch' => 'At launch',

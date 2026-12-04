@@ -123,6 +123,46 @@ void main() {
       expect(find.text('Закрытые · 2'), findsOneComponent);
     });
 
+    testComponents('search updates totals, links and settled matches', (
+      tester,
+    ) async {
+      final cubit = DebtsCubit(
+        FakeDebtsRepository(
+          people: [
+            const Person(id: 'p-masha', name: 'Маша', about: 'коллега'),
+          ],
+        ),
+      );
+      addTearDown(cubit.close);
+      tester.pumpComponent(
+        BlocProvider<DebtsCubit>.value(
+          value: cubit,
+          child: DebtsPage(addHref: 'new', hrefOf: (id) => id),
+        ),
+      );
+      await tester.pump();
+      GlassSearchField search() =>
+          find.byType(GlassSearchField).evaluate().single.component
+              as GlassSearchField;
+      search().onChanged('КОЛЛ');
+      await tester.pump();
+      expect(hrefOf('Маша · коллега'), 'masha');
+      expect(find.text(nb('3 000 ₽')), findsNComponents(2));
+      expect(find.text('Дима'), findsNothing);
+      search().onChanged('Ира');
+      await tester.pump();
+      expect(foldOf('Ира'), isTrue);
+      expect(hrefOf('Ира'), 'ira');
+      await tester.click(buttonOf('Срок наступил'));
+      await tester.pump();
+      expect(find.text(t.debts.noMatches), findsOneComponent);
+      expect(search().value, 'Ира');
+      search().onChanged('');
+      await tester.pump();
+      expect(hrefOf('Дима'), 'dima');
+      expect(find.text('Маша · коллега'), findsNothing);
+    });
+
     testComponents('offers the first debt when there is none', (tester) async {
       final cubit = DebtsCubit(FakeDebtsRepository(debts: [], transfers: []));
       addTearDown(cubit.close);

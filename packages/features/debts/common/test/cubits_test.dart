@@ -26,12 +26,82 @@ void main() {
       expect(state.closed.map((debt) => debt.name), ['Ира', 'Папа']);
       expect(state.owedTotal, rub(12768));
       expect(state.mineTotal, rub(4000));
-      expect(state.hasOtherCurrencies, isTrue);
+      expect(state.visible.hasOtherCurrencies, isTrue);
       expect(
         debtsMoreLine(state),
         'Мне должны ${nb('12 768 ₽')} · мои ${nb('4 000 ₽')}',
       );
     });
+
+    test(
+      'search combines words, dates and descriptions without filtering More',
+      () async {
+        final cubit = DebtsCubit(
+          FakeDebtsRepository(
+            people: [
+              const Person(
+                id: 'p-masha',
+                name: 'Маша',
+                about: '  Сестра Алёны  ',
+                phone: '123456',
+              ),
+            ],
+          ),
+        );
+        addTearDown(cubit.close);
+        await settle();
+        final summary = debtsMoreLine(cubit.state);
+        cubit.queryChanged('  АЛЕН   маш ');
+        final list = cubit.state.visible;
+        expect(list.titleOf(list.owed.single), 'Маша · Сестра Алёны');
+        expect(cubit.state.totalOf(list.owed), rub(3000));
+        expect(list.hasOtherCurrencies, isFalse);
+        expect(list.mine, isEmpty);
+        expect(list.closed, isEmpty);
+        expect(debtsMoreLine(cubit.state), summary);
+        expect(cubit.state.debt('dima'), isNotNull);
+        cubit.selectFilter(DebtDueFilter.due);
+        expect(cubit.state.visible.isEmpty, isTrue);
+        cubit.selectFilter(DebtDueFilter.all);
+        expect(cubit.state.visible.owed.single.id, 'masha');
+        cubit.queryChanged('123456');
+        expect(cubit.state.visible.isEmpty, isTrue);
+        cubit.queryChanged('  ');
+        expect(cubit.state.searching, isFalse);
+        expect(cubit.state.visible.closed, hasLength(2));
+      },
+    );
+
+    test(
+      'a person edit updates matching namesakes without losing the query',
+      () async {
+        final repository = FakeDebtsRepository();
+        final cubit = DebtsCubit(repository);
+        addTearDown(cubit.close);
+        await settle();
+        cubit.queryChanged('Маша');
+        await repository.update(
+          'dima',
+          name: 'Маша',
+          about: 'сосед',
+          terms: cubit.state.debt('dima')!.account.debt!,
+        );
+        await settle();
+        final list = cubit.state.visible;
+        expect(list.owed.map(list.titleOf), ['Маша · сосед', 'Маша']);
+        cubit.queryChanged('сосед');
+        expect(cubit.state.visible.owed.single.id, 'dima');
+        await repository.update(
+          'dima',
+          name: 'Маша',
+          about: 'коллега',
+          terms: cubit.state.debt('dima')!.account.debt!,
+        );
+        await settle();
+        expect(cubit.state.query, 'сосед');
+        expect(cubit.state.visible.isEmpty, isTrue);
+      },
+    );
 
     test('says when each debt is due and what is left of what', () async {
       final cubit = DebtsCubit(FakeDebtsRepository());
@@ -100,22 +170,22 @@ void main() {
 
         cubit.selectFilter(DebtDueFilter.due);
         var state = cubit.state;
-        expect(state.visibleOwed.map((debt) => debt.id), ['d-1', 'd0']);
-        expect(state.totalOf(state.visibleOwed), rub(1750));
-        expect(peopleInDebts(state.visibleOwed), 1);
+        expect(state.visible.owed.map((debt) => debt.id), ['d-1', 'd0']);
+        expect(state.totalOf(state.visible.owed), rub(1750));
+        expect(peopleInDebts(state.visible.owed), 1);
         expect(debtsMoreLine(state), summary);
         expect(state.debt('closed')?.closed, isTrue);
 
         cubit.selectFilter(DebtDueFilter.week);
-        expect(cubit.state.visibleOwed.map((d) => d.id), ['d1', 'd7']);
+        expect(cubit.state.visible.owed.map((d) => d.id), ['d1', 'd7']);
         repository.currentDay = today.addDays(1);
         cubit.calendarChecked();
-        expect(cubit.state.visibleOwed.map((d) => d.id), ['d7', 'd8']);
+        expect(cubit.state.visible.owed.map((d) => d.id), ['d7', 'd8']);
 
         cubit.selectFilter(DebtDueFilter.all);
         state = cubit.state;
-        expect(state.visibleOwed, hasLength(6));
-        expect(peopleInDebts(state.visibleOwed), 2);
+        expect(state.visible.owed, hasLength(6));
+        expect(peopleInDebts(state.visible.owed), 2);
       },
     );
 
@@ -127,7 +197,7 @@ void main() {
         addTearDown(cubit.close);
         await settle();
         cubit.selectFilter(DebtDueFilter.week);
-        final debt = cubit.state.visibleMine.single;
+        final debt = cubit.state.visible.mine.single;
         await repository.settle(
           debt.id,
           accountId: 'card',
@@ -136,7 +206,7 @@ void main() {
         );
         await settle();
         expect(cubit.state.filter, DebtDueFilter.week);
-        expect(cubit.state.visibleMine, isEmpty);
+        expect(cubit.state.visible.mine, isEmpty);
         expect(cubit.state.debt(debt.id)?.closed, isTrue);
       },
     );
@@ -150,12 +220,12 @@ void main() {
         addTearDown(cubit.close);
         await settle();
         cubit.selectFilter(DebtDueFilter.due);
-        expect(cubit.state.totalOf(cubit.state.visibleOwed), isNull);
-        expect(cubit.state.hasOtherCurrencies, isTrue);
+        expect(cubit.state.totalOf(cubit.state.visible.owed), isNull);
+        expect(cubit.state.visible.hasOtherCurrencies, isTrue);
         cubit.selectFilter(DebtDueFilter.week);
-        expect(cubit.state.totalOf(cubit.state.visibleOwed), rub(0));
-        expect(cubit.state.totalOf(cubit.state.visibleMine), rub(4000));
-        expect(cubit.state.hasOtherCurrencies, isFalse);
+        expect(cubit.state.totalOf(cubit.state.visible.owed), rub(0));
+        expect(cubit.state.totalOf(cubit.state.visible.mine), rub(4000));
+        expect(cubit.state.visible.hasOtherCurrencies, isFalse);
       },
     );
 

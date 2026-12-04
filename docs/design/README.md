@@ -139,7 +139,12 @@ across months to try the longer list.
 [Phone preview](mockups/25-history-search-phone.png) ·
 [Desktop preview](mockups/26-history-search-web.png)
 
-### Debts by due date
+### Debts by person and due date
+
+Search by name or by the description saved for a person. Words can appear
+in either order. Matching ignores case and treats е and ё alike. The totals
+follow both filters. Under **All**, matching settled debts open automatically
+during a search. Clearing the field keeps the date filter.
 
 On the Debts screen, **Due now** includes today and earlier dates.
 **In 1–7 days** includes tomorrow through the seventh day. Both show open
