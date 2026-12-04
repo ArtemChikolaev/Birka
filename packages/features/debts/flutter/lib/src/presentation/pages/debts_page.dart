@@ -34,11 +34,15 @@ class DebtsPage extends StatefulWidget {
 
 class _DebtsPageState extends State<DebtsPage> {
   var _closedOpen = false;
+  late final TextEditingController _search;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _search = TextEditingController(
+      text: context.read<DebtsCubit>().state.query,
+    );
     _lifecycle = AppLifecycleListener(
       onResume: context.read<DebtsCubit>().calendarChecked,
     );
@@ -46,6 +50,7 @@ class _DebtsPageState extends State<DebtsPage> {
 
   @override
   void dispose() {
+    _search.dispose();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -98,12 +103,20 @@ class _DebtsPageState extends State<DebtsPage> {
     final styles = BirkaTextStyles.of(context);
     const gap = SizedBox(height: BirkaTokens.spaceLg);
     const small = SizedBox(height: BirkaTokens.spaceXs);
-    final owed = state.visibleOwed;
-    final mine = state.visibleMine;
-    final closed = state.filter == DebtDueFilter.all
-        ? state.closed
-        : const <Debt>[];
+    final visible = state.visible;
+    final owed = visible.owed;
+    final mine = visible.mine;
+    final closed = visible.closed;
+    final expanded = state.searching || _closedOpen;
     return [
+      GlassSearchField(
+        label: t.debts.search,
+        hint: t.debts.search,
+        clearLabel: t.debts.clearSearch,
+        controller: _search,
+        onChanged: context.read<DebtsCubit>().queryChanged,
+      ),
+      const SizedBox(height: BirkaTokens.spaceSm),
       ChipSwitch(
         options: debtDueLabels,
         selected: state.filter,
@@ -147,11 +160,12 @@ class _DebtsPageState extends State<DebtsPage> {
           SectionLabel(title),
           small,
           GlassListGroup(
-            key: ValueKey((title, state.filter)),
+            key: ValueKey((title, state.filter, state.query)),
             children: [
               for (final debt in debts)
                 _DebtRow(
                   key: ValueKey(debt.id),
+                  title: visible.titleOf(debt),
                   debt: debt,
                   state: state,
                   tone: isOwed ? AmountTone.positive : AmountTone.neutral,
@@ -160,57 +174,60 @@ class _DebtsPageState extends State<DebtsPage> {
             ],
           ),
         ],
-      if (state.filter != DebtDueFilter.all &&
-          owed.isEmpty &&
-          mine.isEmpty) ...[
+      if (visible.isEmpty) ...[
         gap,
         Text(
-          t.debts.dueFilter.empty,
+          state.searching ? t.debts.noMatches : t.debts.dueFilter.empty,
           style: styles.body.copyWith(color: colors.textSecondary),
         ),
       ],
       if (closed.isNotEmpty) ...[
         gap,
-        Semantics(
-          button: true,
-          expanded: _closedOpen,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => _closedOpen = !_closedOpen),
-            child: Row(
-              children: [
-                SectionLabel(t.debts.closed(n: closed.length)),
-                const SizedBox(width: BirkaTokens.spaceXxs),
-                AnimatedRotation(
-                  turns: _closedOpen ? 0.25 : 0,
-                  duration: BirkaMotion.reduced(context)
-                      ? Duration.zero
-                      : BirkaMotion.base,
-                  curve: BirkaMotion.standardCurve,
-                  child: BirkaIcon(
-                    BirkaGlyph.chevron,
-                    size: 16,
-                    color: colors.textMuted,
+        if (state.searching)
+          SectionLabel(t.debts.closed(n: closed.length))
+        else
+          Semantics(
+            button: true,
+            expanded: _closedOpen,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _closedOpen = !_closedOpen),
+              child: Row(
+                children: [
+                  SectionLabel(t.debts.closed(n: closed.length)),
+                  const SizedBox(width: BirkaTokens.spaceXxs),
+                  AnimatedRotation(
+                    turns: _closedOpen ? 0.25 : 0,
+                    duration: BirkaMotion.reduced(context)
+                        ? Duration.zero
+                        : BirkaMotion.base,
+                    curve: BirkaMotion.standardCurve,
+                    child: BirkaIcon(
+                      BirkaGlyph.chevron,
+                      size: 16,
+                      color: colors.textMuted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         AnimatedSize(
           duration: BirkaMotion.reduced(context)
               ? Duration.zero
               : BirkaMotion.base,
           curve: BirkaMotion.standardCurve,
           alignment: Alignment.topCenter,
-          child: _closedOpen
+          child: expanded
               ? Padding(
                   padding: const EdgeInsets.only(top: BirkaTokens.spaceXs),
                   child: GlassListGroup(
+                    key: ValueKey(state.query),
                     children: [
                       for (final debt in closed)
                         _DebtRow(
                           key: ValueKey(debt.id),
+                          title: visible.titleOf(debt),
                           debt: debt,
                           state: state,
                           tone: AmountTone.muted,
@@ -224,7 +241,7 @@ class _DebtsPageState extends State<DebtsPage> {
       ],
       gap,
       Text(
-        state.hasOtherCurrencies ? t.debts.captionRates : t.debts.caption,
+        visible.hasOtherCurrencies ? t.debts.captionRates : t.debts.caption,
         style: styles.caption.copyWith(color: colors.textMuted),
       ),
     ];
@@ -286,6 +303,7 @@ class _Total extends StatelessWidget {
 class _DebtRow extends StatelessWidget {
   const _DebtRow({
     required this.debt,
+    required this.title,
     required this.state,
     required this.tone,
     required this.onTap,
@@ -293,6 +311,7 @@ class _DebtRow extends StatelessWidget {
   });
 
   final Debt debt;
+  final String title;
   final DebtsState state;
   final AmountTone tone;
   final VoidCallback onTap;
@@ -306,7 +325,7 @@ class _DebtRow extends StatelessWidget {
     final shown = debt.closed ? debt.total : debt.left;
     return GlassListRow(
       leading: DebtBadge(debt.account),
-      title: debt.name,
+      title: title,
       subtitle: line.text,
       subtitleColor: debtToneColor(context, line.tone),
       trailing: Row(

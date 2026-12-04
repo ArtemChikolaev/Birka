@@ -2,6 +2,9 @@ title: Debts
 toMore: More
 close: Close
 done: Done
+search: Name or description
+clearSearch: Clear search
+noMatches: No debts match this search.
 dueFilter:
   all: All
   due: Due now

@@ -45,11 +45,22 @@ void main() {
       expect(find.text('из ${nb('5 000 ₽')}'), findsOneWidget);
       expect(find.text('Ира'), findsNothing);
 
+      await tester.scrollUntilVisible(
+        find.text('ЗАКРЫТЫЕ · 2'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('ЗАКРЫТЫЕ · 2'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Ира'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Ира'), findsOneWidget);
       expect(find.text('вернули 2 ноября'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Маша'));
       await tester.tap(find.text('Маша'));
       expect(opened, ['masha']);
     });
@@ -82,6 +93,37 @@ void main() {
       expect(find.text(t.debts.dueFilter.empty), findsOneWidget);
       await tester.tap(find.text('Все'));
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('search reveals settled matches and clearing keeps the date', (
+      tester,
+    ) async {
+      final cubit = DebtsCubit(FakeDebtsRepository());
+      addTearDown(cubit.close);
+      final opened = <String>[];
+      await tester.pumpWidget(
+        phone(
+          cubit,
+          DebtsPage(onBack: () {}, onAdd: () {}, onOpen: opened.add),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'ИРА');
+      await tester.pumpAndSettle();
+      expect(find.text('Маша'), findsNothing);
+      await tester.tap(find.text('Ира'));
+      expect(opened, ['ira']);
+      await tester.tap(find.text('Срок наступил'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.debts.noMatches), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(t.debts.clearSearch));
+      await tester.pumpAndSettle();
+      expect(find.text('Дима'), findsOneWidget);
+      expect(find.text('Маша'), findsNothing);
+      expect(find.text(t.debts.noMatches), findsNothing);
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ира'), findsNothing);
     });
 
     testWidgets('offers the first debt when there is none', (tester) async {

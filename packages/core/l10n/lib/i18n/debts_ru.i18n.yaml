@@ -2,6 +2,9 @@ title: Долги
 toMore: Ещё
 close: Закрыть
 done: Готово
+search: Имя или пометка
+clearSearch: Очистить поиск
+noMatches: По этому запросу долгов не найдено.
 dueFilter:
   all: Все
   due: Срок наступил

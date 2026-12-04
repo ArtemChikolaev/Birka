@@ -555,6 +555,12 @@ class _Translations$debts$ru extends Translations$debts$en {
   @override
   String get done => 'Готово';
   @override
+  String get search => 'Имя или пометка';
+  @override
+  String get clearSearch => 'Очистить поиск';
+  @override
+  String get noMatches => 'По этому запросу долгов не найдено.';
+  @override
   late final _Translations$debts$dueFilter$ru dueFilter =
       _Translations$debts$dueFilter$ru._(_root);
   @override
@@ -5910,6 +5916,9 @@ extension on TranslationsRu {
           'debts.toMore' => 'Ещё',
           'debts.close' => 'Закрыть',
           'debts.done' => 'Готово',
+          'debts.search' => 'Имя или пометка',
+          'debts.clearSearch' => 'Очистить поиск',
+          'debts.noMatches' => 'По этому запросу долгов не найдено.',
           'debts.dueFilter.all' => 'Все',
           'debts.dueFilter.due' => 'Срок наступил',
           'debts.dueFilter.week' => 'Через 1–7 дней',
@@ -6208,14 +6217,14 @@ extension on TranslationsRu {
           'help.idea' => 'Предложить идею',
           'help.ideaText' => 'Расскажите, чего не хватает в Birka',
           'help.github' => 'Ошибки и идеи на GitHub',
+          _ => null,
+        } ??
+        switch (path) {
           'help.githubText' =>
             'Публично: не пишите туда суммы и названия счетов',
           'help.letterTitle' => 'Письмо разработчику',
           'help.letterText' =>
             'Откроется ваша почта с этим письмом. В нём будет только то, что видно ниже, и вы сможете его дописать.',
-          _ => null,
-        } ??
-        switch (path) {
           'help.to' => 'Кому',
           'help.subject' => 'Тема',
           'help.letterPrivacy' =>
@@ -7251,6 +7260,9 @@ extension on TranslationsRu {
           'limits.form.removed' =>
             ({required Object category}) => 'Лимит на «${category}» убрали',
           'limits.form.failed' => 'Не удалось сохранить. Попробуйте ещё раз.',
+          _ => null,
+        } ??
+        switch (path) {
           'limits.suggestions.title' => 'Лимиты по средним',
           'limits.suggestions.text' =>
             ({
@@ -7261,9 +7273,6 @@ extension on TranslationsRu {
                 'Средние траты за ${from} — ${to}, округлили вверх до ${step}. Отметили категории, где траты каждый месяц похожи.',
           'limits.suggestions.average' =>
             ({required Object amount}) => 'в среднем ${amount}',
-          _ => null,
-        } ??
-        switch (path) {
           'limits.suggestions.jumps' =>
             ({required Object least, required Object most}) =>
                 'скачут: от ${least} до ${most}',
@@ -8306,12 +8315,12 @@ extension on TranslationsRu {
           'settings.deviceLanguage' => 'Как на устройстве',
           'settings.english' => 'English',
           'settings.russian' => 'Русский',
-          'settings.baseCurrency' => 'Базовая валюта',
-          'settings.firstAccountCurrency' => 'Первый счёт',
-          'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',
           _ => null,
         } ??
         switch (path) {
+          'settings.baseCurrency' => 'Базовая валюта',
+          'settings.firstAccountCurrency' => 'Первый счёт',
+          'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',
           'settings.security' => 'Безопасность',
           'settings.hideAmounts' => 'Скрывать суммы',
           'settings.onLaunch' => 'При запуске',

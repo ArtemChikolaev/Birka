@@ -171,12 +171,19 @@ class _DebtsPageState extends State<DebtsPage> {
   }
 
   List<Component> _sections(DebtsState state) {
-    final owed = state.visibleOwed;
-    final mine = state.visibleMine;
-    final closed = state.filter == DebtDueFilter.all
-        ? state.closed
-        : const <Debt>[];
+    final visible = state.visible;
+    final owed = visible.owed;
+    final mine = visible.mine;
+    final closed = visible.closed;
+    final expanded = state.searching || _closedOpen;
     return [
+      GlassSearchField(
+        label: t.debts.search,
+        hint: t.debts.search,
+        clearLabel: t.debts.clearSearch,
+        value: state.query,
+        onChanged: context.read<DebtsCubit>().queryChanged,
+      ),
       div(classes: 'debts__filters', [
         for (final entry in debtDueLabels.entries)
           BirkaChip(
@@ -210,33 +217,40 @@ class _DebtsPageState extends State<DebtsPage> {
           section(classes: 'debts__group', [
             SectionLabel(title),
             GlassListGroup(
-              key: ValueKey((title, state.filter)),
+              key: ValueKey((title, state.filter, state.query)),
               children: [
-                for (final debt in debts) _row(debt, state, tone),
+                for (final debt in debts)
+                  _row(debt, visible.titleOf(debt), state, tone),
               ],
             ),
           ]),
-      if (state.filter != DebtDueFilter.all && owed.isEmpty && mine.isEmpty)
-        GlassNotice(text: t.debts.dueFilter.empty),
+      if (visible.isEmpty)
+        GlassNotice(
+          text: state.searching ? t.debts.noMatches : t.debts.dueFilter.empty,
+        ),
       if (closed.isNotEmpty)
         section(classes: 'debts__group', [
-          button(
-            classes: 'debts__fold-toggle',
-            type: ButtonType.button,
-            attributes: {'aria-expanded': '$_closedOpen'},
-            onClick: () => setState(() => _closedOpen = !_closedOpen),
-            [
-              SectionLabel(t.debts.closed(n: closed.length)),
-              const BirkaIcon(BirkaGlyph.chevron),
-            ],
-          ),
+          if (state.searching)
+            SectionLabel(t.debts.closed(n: closed.length))
+          else
+            button(
+              classes: 'debts__fold-toggle',
+              type: ButtonType.button,
+              attributes: {'aria-expanded': '$_closedOpen'},
+              onClick: () => setState(() => _closedOpen = !_closedOpen),
+              [
+                SectionLabel(t.debts.closed(n: closed.length)),
+                const BirkaIcon(BirkaGlyph.chevron),
+              ],
+            ),
           BirkaFold(
-            open: _closedOpen,
+            open: expanded,
             children: [
               GlassListGroup(
+                key: ValueKey(state.query),
                 children: [
                   for (final debt in closed)
-                    _row(debt, state, AmountTone.muted),
+                    _row(debt, visible.titleOf(debt), state, AmountTone.muted),
                 ],
               ),
             ],
@@ -244,7 +258,7 @@ class _DebtsPageState extends State<DebtsPage> {
         ]),
       p(classes: 'text-caption debts__note', [
         .text(
-          state.hasOtherCurrencies ? t.debts.captionRates : t.debts.caption,
+          visible.hasOtherCurrencies ? t.debts.captionRates : t.debts.caption,
         ),
       ]),
     ];
@@ -273,14 +287,14 @@ class _DebtsPageState extends State<DebtsPage> {
     );
   }
 
-  Component _row(Debt debt, DebtsState state, AmountTone tone) {
+  Component _row(Debt debt, String title, DebtsState state, AmountTone tone) {
     final line = debtLine(debt, today: state.today);
     final note = debtAmountNote(debt, state);
     final shown = debt.closed ? debt.total : debt.left;
     return GlassListRow(
       key: ValueKey(debt.id),
       leading: DebtBadge(debt.account),
-      title: debt.name,
+      title: title,
       subtitle: line.text,
       subtitleColor: debtToneColor(line.tone),
       trailing: span(classes: 'debts__amount', [
