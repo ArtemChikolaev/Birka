@@ -70,8 +70,12 @@
      The calendar opens on 30 days. Its 7, 30 and 90-day windows count today
      and the last civil day displayed. A due occurrence awaiting confirmation
      stays above the calendar. An empty window keeps its period controls.
-     The calendar reveals 20 occurrences at a time, in date order. The payday
-     forecast keeps its own period.
+     The calendar reveals 20 occurrences at a time, in date order. Totals
+     cover every occurrence in the selected window, using the amount due
+     on each date, including salary advances. Group by kind and original
+     currency. Count each transfer once in its own group. At the supported
+     money bound show the amount as a lower bound. The payday forecast
+     keeps its own period.
    - The form of a payment is a sheet, as the other forms are
      ([ADR 0017](0017-motion.md)). Its name and amount come from a sheet with
      one field, which the note of an operation now shares.
