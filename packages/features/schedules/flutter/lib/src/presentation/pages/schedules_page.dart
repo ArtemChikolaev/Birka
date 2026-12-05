@@ -234,11 +234,20 @@ class _Calendar extends StatelessWidget {
           onChanged: cubit.selectWindow,
         ),
         const SizedBox(height: BirkaTokens.spaceXs),
+        ChipSwitch<TransactionKind?>(
+          options: calendarKindLabels,
+          compact: true,
+          wrap: true,
+          selected: state.calendarKind,
+          onChanged: cubit.selectCalendarKind,
+        ),
+        const SizedBox(height: BirkaTokens.spaceXs),
         if (rows.isEmpty)
-          Text(t.schedules.calendarEmpty, style: note)
+          Text(calendarEmptyLabel(state.calendarKind), style: note)
         else ...[
           LayoutBuilder(
             builder: (context, constraints) => GlassListGroup(
+              key: ValueKey((state.window, state.calendarKind)),
               children: [
                 for (final group in state.calendarTotals.entries)
                   GlassListRow(
@@ -273,7 +282,7 @@ class _Calendar extends StatelessWidget {
           ),
           const SizedBox(height: BirkaTokens.spaceXs),
           GlassListGroup(
-            key: ValueKey((state.window, view.today)),
+            key: ValueKey((state.window, state.calendarKind, view.today)),
             children: [
               for (final it in rows)
                 GlassListRow(

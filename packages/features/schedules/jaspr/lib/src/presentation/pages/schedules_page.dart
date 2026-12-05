@@ -92,7 +92,7 @@ class SchedulesPage extends StatefulComponent {
         'justify-content': 'space-between',
       },
     ),
-    css('.schedules__windows').styles(
+    css('.schedules__filters').styles(
       raw: {'display': 'flex', 'flex-wrap': 'wrap', 'gap': 'var(--space-xs)'},
     ),
     css('.schedules__totals').styles(
@@ -541,7 +541,7 @@ class _SchedulesPageState extends State<SchedulesPage> {
             .text(scheduleWindowRange(state.window, view.today)),
           ]),
         ]),
-        div(classes: 'schedules__windows', [
+        div(classes: 'schedules__filters schedules__windows', [
           for (final entry in scheduleWindowLabels.entries)
             BirkaChip(
               label: entry.value,
@@ -550,11 +550,20 @@ class _SchedulesPageState extends State<SchedulesPage> {
               onTap: () => cubit.selectWindow(entry.key),
             ),
         ]),
+        div(classes: 'schedules__filters schedules__kinds', [
+          for (final entry in calendarKindLabels.entries)
+            BirkaChip(
+              label: entry.value,
+              compact: true,
+              selected: entry.key == state.calendarKind,
+              onTap: () => cubit.selectCalendarKind(entry.key),
+            ),
+        ]),
         if (rows.isEmpty)
           p(
             classes: 'text-caption schedules__note',
             attributes: const {'role': 'status'},
-            [.text(t.schedules.calendarEmpty)],
+            [.text(calendarEmptyLabel(state.calendarKind))],
           )
         else ...[
           GlassListGroup(

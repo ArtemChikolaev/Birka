@@ -267,7 +267,10 @@ payments beyond the first 20 rows. Expenses, income and transfers each show
 their own totals in the original currencies. Payments awaiting confirmation
 appear above the calendar and are excluded from these totals. The full
 directory remains below it. A [busy calendar](mockups/schedule-calendar.html#busy) shows 20 occurrences at a time.
-Opening a payment and returning keeps the chosen period and visible rows.
+Choose [Expenses](mockups/schedule-calendar.html#expenses), Income or Transfers
+to narrow both totals and dates. All restores the full period. Changing the
+period keeps the selected kind. Changing either starts on the first page.
+Opening a payment and returning keeps both choices and visible rows.
 
 [Interactive mockup](mockups/schedule-calendar.html) ·
 [Quiet week](mockups/schedule-calendar.html#quiet) ·

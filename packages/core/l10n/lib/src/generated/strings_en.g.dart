@@ -2971,6 +2971,9 @@ class Translations$schedules$en {
   /// en: 'No upcoming payments in this period.'
   String get calendarEmpty => 'No upcoming payments in this period.';
 
+  /// en: 'No payments of this type in this period.'
+  String get calendarKindEmpty => 'No payments of this type in this period.';
+
   /// en: 'Expenses in this period'
   String get calendarExpenses => 'Expenses in this period';
 
@@ -8546,6 +8549,8 @@ extension on Translations {
           'schedules.calendarRange' =>
             ({required Object from, required Object to}) => '${from} – ${to}',
           'schedules.calendarEmpty' => 'No upcoming payments in this period.',
+          'schedules.calendarKindEmpty' =>
+            'No payments of this type in this period.',
           'schedules.calendarExpenses' => 'Expenses in this period',
           'schedules.calendarIncome' => 'Income in this period',
           'schedules.calendarTransfers' => 'Transfers in this period',
@@ -9183,10 +9188,10 @@ extension on Translations {
           'schedules.widget.newOperation' => 'New operation',
           'schedules.widget.open' => 'Open Birka to update',
           'settings.general' => 'General',
-          'settings.language' => 'Language',
           _ => null,
         } ??
         switch (path) {
+          'settings.language' => 'Language',
           'settings.deviceLanguage' => 'Same as the device',
           'settings.english' => 'English',
           'settings.russian' => 'Русский',

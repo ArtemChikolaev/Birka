@@ -118,6 +118,27 @@ void main() {
     final month = SchedulesLoaded(view);
     expect(month.calendarTotals[TransactionKind.income], [rub(62)]);
     expect(month.calendarTotals[TransactionKind.expense], [dollars, rub(10)]);
+
+    final income = SchedulesLoaded(
+      view,
+      calendarKind: TransactionKind.income,
+      visibleCount: 1,
+    );
+    expect(income.visibleOccurrences.single.schedule.id, 'salary');
+    expect(income.hasMore, isTrue);
+    expect(income.calendarTotals, {
+      TransactionKind.income: [rub(62)],
+    });
+    final transfers = SchedulesLoaded(
+      view,
+      calendarKind: TransactionKind.transfer,
+      visibleCount: 1,
+    );
+    expect(transfers.visibleOccurrences.single.schedule.id, 'save');
+    expect(transfers.hasMore, isFalse);
+    expect(transfers.calendarTotals, {
+      TransactionKind.transfer: [rub(7)],
+    });
   });
 
   test('the full window is counted before pagination and safely capped', () {
@@ -132,34 +153,39 @@ void main() {
     ]);
   });
 
-  test('midnight keeps the period and number of revealed dates', () async {
-    final repository = FakeSchedulesRepository(
-      schedules: [
-        for (final id in ['a', 'b', 'c'])
-          schedule(
-            id,
-            id,
-            10,
-            boardToday.addDays(1),
-            every: ScheduleEvery.week,
-          ),
-      ],
-    );
-    final cubit = SchedulesCubit(repository);
-    addTearDown(cubit.close);
-    await cubit.stream.firstWhere((s) => s is SchedulesLoaded);
-    cubit
-      ..selectWindow(ScheduleWindow.quarter)
-      ..showMoreOccurrences();
-    repository.day = boardToday.addDays(1);
-    final updated = cubit.stream.firstWhere(
-      (s) => s is SchedulesLoaded && s.view.today == repository.day,
-    );
-    await cubit.calendarChecked();
-    final state = await updated as SchedulesLoaded;
-    expect(state.window, ScheduleWindow.quarter);
-    expect(state.visibleCount, 40);
-    expect(state.view.waiting, hasLength(3));
-    expect(state.visibleOccurrences.first.on, repository.day.addDays(7));
-  });
+  test(
+    'midnight keeps both filters and the number of revealed dates',
+    () async {
+      final repository = FakeSchedulesRepository(
+        schedules: [
+          for (final id in ['a', 'b', 'c'])
+            schedule(
+              id,
+              id,
+              10,
+              boardToday.addDays(1),
+              every: ScheduleEvery.week,
+            ),
+        ],
+      );
+      final cubit = SchedulesCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.stream.firstWhere((s) => s is SchedulesLoaded);
+      cubit
+        ..selectCalendarKind(TransactionKind.expense)
+        ..selectWindow(ScheduleWindow.quarter)
+        ..showMoreOccurrences();
+      repository.day = boardToday.addDays(1);
+      final updated = cubit.stream.firstWhere(
+        (s) => s is SchedulesLoaded && s.view.today == repository.day,
+      );
+      await cubit.calendarChecked();
+      final state = await updated as SchedulesLoaded;
+      expect(state.window, ScheduleWindow.quarter);
+      expect(state.calendarKind, TransactionKind.expense);
+      expect(state.visibleCount, 40);
+      expect(state.view.waiting, hasLength(3));
+      expect(state.visibleOccurrences.first.on, repository.day.addDays(7));
+    },
+  );
 }
