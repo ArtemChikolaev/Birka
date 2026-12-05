@@ -118,3 +118,10 @@ String _group(String digits, {required String separator}) {
   }
   return buffer.toString();
 }
+
+/// A positive total capped at the supported money bound may be larger.
+/// Omit the bound marker when the host masks the digits.
+String formatCappedTotal(Money amount, {required bool hidden}) =>
+    !hidden && amount.minorUnits == Money.maxMinorUnits
+    ? '≥ ${formatMoney(amount)}'
+    : formatMoney(amount);

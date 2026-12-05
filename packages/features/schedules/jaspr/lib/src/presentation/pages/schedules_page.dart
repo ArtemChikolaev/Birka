@@ -95,6 +95,16 @@ class SchedulesPage extends StatefulComponent {
     css('.schedules__windows').styles(
       raw: {'display': 'flex', 'flex-wrap': 'wrap', 'gap': 'var(--space-xs)'},
     ),
+    css('.schedules__totals').styles(
+      raw: {
+        'display': 'grid',
+        'max-width': '50%',
+        'text-align': 'end',
+      },
+    ),
+    css('.schedules__totals .amount').styles(
+      raw: {'overflow-wrap': 'anywhere', 'white-space': 'normal'},
+    ),
     css('.schedules__note').styles(
       raw: {'color': 'var(--color-text-muted)', 'margin': '0'},
     ),
@@ -546,7 +556,27 @@ class _SchedulesPageState extends State<SchedulesPage> {
             attributes: const {'role': 'status'},
             [.text(t.schedules.calendarEmpty)],
           )
-        else
+        else ...[
+          GlassListGroup(
+            children: [
+              for (final group in state.calendarTotals.entries)
+                GlassListRow(
+                  key: ValueKey(group.key),
+                  title: calendarTotalLabel(group.key),
+                  trailing: span(classes: 'schedules__totals', [
+                    for (final amount in group.value)
+                      AmountText(
+                        formatCappedTotal(
+                          amount,
+                          hidden: HiddenAmounts.of(context),
+                        ),
+                        key: ValueKey(amount.currency),
+                        textClass: 'text-body-strong',
+                      ),
+                  ]),
+                ),
+            ],
+          ),
           GlassListGroup(
             children: [
               for (final it in rows)
@@ -565,6 +595,7 @@ class _SchedulesPageState extends State<SchedulesPage> {
                 ),
             ],
           ),
+        ],
         if (state.hasMore)
           BirkaButton(
             label: t.app.more,

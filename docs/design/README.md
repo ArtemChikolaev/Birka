@@ -262,7 +262,10 @@ and respect hidden amounts.
 
 In **Regular payments**, the calendar opens on 30 days. Choose 7 or 90 days
 to see every occurrence in that window, including today and the last date
-shown. Payments awaiting confirmation appear above the calendar. The full
+shown. The totals above the dates cover the full selected period, including
+payments beyond the first 20 rows. Expenses, income and transfers each show
+their own totals in the original currencies. Payments awaiting confirmation
+appear above the calendar and are excluded from these totals. The full
 directory remains below it. A [busy calendar](mockups/schedule-calendar.html#busy) shows 20 occurrences at a time.
 Opening a payment and returning keeps the chosen period and visible rows.
 

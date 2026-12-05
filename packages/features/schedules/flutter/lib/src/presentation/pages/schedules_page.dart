@@ -236,7 +236,42 @@ class _Calendar extends StatelessWidget {
         const SizedBox(height: BirkaTokens.spaceXs),
         if (rows.isEmpty)
           Text(t.schedules.calendarEmpty, style: note)
-        else
+        else ...[
+          LayoutBuilder(
+            builder: (context, constraints) => GlassListGroup(
+              children: [
+                for (final group in state.calendarTotals.entries)
+                  GlassListRow(
+                    key: ValueKey(group.key),
+                    title: calendarTotalLabel(group.key),
+                    trailing: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * .5,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          for (final amount in group.value)
+                            FittedBox(
+                              key: ValueKey(amount.currency),
+                              fit: BoxFit.scaleDown,
+                              child: AmountText(
+                                formatCappedTotal(
+                                  amount,
+                                  hidden: HiddenAmounts.of(context),
+                                ),
+                                value: amount.minorUnits,
+                                style: styles.bodyStrong,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: BirkaTokens.spaceXs),
           GlassListGroup(
             key: ValueKey((state.window, view.today)),
             children: [
@@ -266,6 +301,7 @@ class _Calendar extends StatelessWidget {
                 ),
             ],
           ),
+        ],
         if (state.hasMore)
           BirkaButton(
             label: t.app.more,
