@@ -33,6 +33,14 @@ Map<ScheduleWindow, String> get scheduleWindowLabels => {
     window: t.schedules.calendarDays(n: window.days),
 };
 
+/// Labels distinguish calendar totals from the separate payday forecast.
+String calendarTotalLabel(TransactionKind kind) => switch (kind) {
+  TransactionKind.expense => t.schedules.calendarExpenses,
+  TransactionKind.income => t.schedules.calendarIncome,
+  TransactionKind.transfer => t.schedules.calendarTransfers,
+  TransactionKind.adjustment => throw ArgumentError.value(kind),
+};
+
 /// The actual civil dates covered by a period.
 String scheduleWindowRange(ScheduleWindow window, CivilDate today) =>
     t.schedules.calendarRange(

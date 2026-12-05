@@ -1,4 +1,5 @@
 import 'package:ledger/ledger.dart';
+import 'package:money/money.dart';
 import 'package:schedules_common/schedules_common.dart';
 import 'package:schedules_common/testing.dart';
 import 'package:test/test.dart';
@@ -78,6 +79,59 @@ void main() {
       ]);
     },
   );
+  test('totals follow actual dates, currencies and both salary amounts', () {
+    final today = CivilDate(2026, 12, 1);
+    Schedule payment(
+      String id,
+      TransactionKind kind,
+      Money amount, {
+      Money? advance,
+    }) => Schedule(
+      id: id,
+      name: id,
+      kind: kind,
+      amount: amount,
+      accountId: 'card',
+      toAccountId: kind == TransactionKind.transfer ? 'savings' : null,
+      every: ScheduleEvery.month,
+      day: 5,
+      next: CivilDate(2026, 12, 5),
+      advanceDay: advance == null ? null : 20,
+      advanceAmount: advance,
+      onDay: ScheduleOnDay.ask,
+      reminder: ScheduleReminder.onDay,
+    );
+    final dollars = Money(525, Currency.usd);
+    final view = viewOn(today, [
+      schedule('waiting', 'Waiting', 99, today),
+      payment('rent', TransactionKind.expense, rub(10)),
+      payment('cloud', TransactionKind.expense, dollars),
+      payment('salary', TransactionKind.income, rub(50), advance: rub(12)),
+      payment('save', TransactionKind.transfer, rub(7)),
+    ]);
+    final week = SchedulesLoaded(view, window: ScheduleWindow.week);
+    expect(week.calendarTotals, {
+      TransactionKind.expense: [dollars, rub(10)],
+      TransactionKind.income: [rub(50)],
+      TransactionKind.transfer: [rub(7)],
+    });
+    final month = SchedulesLoaded(view);
+    expect(month.calendarTotals[TransactionKind.income], [rub(62)]);
+    expect(month.calendarTotals[TransactionKind.expense], [dollars, rub(10)]);
+  });
+
+  test('the full window is counted before pagination and safely capped', () {
+    final view = viewOn(boardToday, [
+      for (var i = 0; i < 21; i++)
+        schedule('bill-$i', 'Bill', 5000000000000, boardToday.addDays(1)),
+    ]);
+    final state = SchedulesLoaded(view);
+    expect(state.hasMore, isTrue);
+    expect(state.calendarTotals[TransactionKind.expense], [
+      Money(Money.maxMinorUnits, Currency.rub),
+    ]);
+  });
+
   test('midnight keeps the period and number of revealed dates', () async {
     final repository = FakeSchedulesRepository(
       schedules: [

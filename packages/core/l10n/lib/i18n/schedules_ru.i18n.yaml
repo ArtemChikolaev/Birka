@@ -11,6 +11,9 @@ ahead: Календарь платежей
 calendarDays: $n дней
 calendarRange: $from – $to
 calendarEmpty: В этот период нет предстоящих платежей.
+calendarExpenses: Расходы за период
+calendarIncome: Доходы за период
+calendarTransfers: Переводы за период
 aheadTotal: По плану до $date · $amount
 leftAfterPayday: К зарплате $date на счетах останется ≈ $amount, если не считать ежедневных трат.
 leftAfterMonth: К концу месяца на счетах останется ≈ $amount, если не считать ежедневных трат.

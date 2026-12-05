@@ -11,6 +11,9 @@ ahead: Payment calendar
 calendarDays: $n days
 calendarRange: $from – $to
 calendarEmpty: No upcoming payments in this period.
+calendarExpenses: Expenses in this period
+calendarIncome: Income in this period
+calendarTransfers: Transfers in this period
 aheadTotal: Planned payments until $date · $amount
 leftAfterPayday: By the salary on $date your accounts will hold ≈ $amount, before everyday spending.
 leftAfterMonth: By the end of the month your accounts will hold ≈ $amount, before everyday spending.

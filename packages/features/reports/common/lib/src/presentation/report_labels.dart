@@ -64,9 +64,7 @@ Map<String?, String> historyCategoryLabels(Map<String, Category?> categories) =>
 /// The ledger caps each daily category total at the supported money bound.
 /// At the bound the actual daily total may be larger.
 String reportDayAmount(Money amount, {bool hidden = false}) =>
-    !hidden && amount.minorUnits == Money.maxMinorUnits
-    ? '≥ ${formatMoney(amount)}'
-    : formatMoney(amount);
+    formatCappedTotal(amount, hidden: hidden);
 
 /// A full civil date for daily totals and report comparisons.
 String reportDayLabel(CivilDate date, {required CivilDate today}) => dateLabel(

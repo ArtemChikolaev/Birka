@@ -2971,6 +2971,15 @@ class Translations$schedules$en {
   /// en: 'No upcoming payments in this period.'
   String get calendarEmpty => 'No upcoming payments in this period.';
 
+  /// en: 'Expenses in this period'
+  String get calendarExpenses => 'Expenses in this period';
+
+  /// en: 'Income in this period'
+  String get calendarIncome => 'Income in this period';
+
+  /// en: 'Transfers in this period'
+  String get calendarTransfers => 'Transfers in this period';
+
   /// en: 'Planned payments until $date · $amount'
   String aheadTotal({required Object date, required Object amount}) =>
       'Planned payments until ${date} · ${amount}';
@@ -8537,6 +8546,9 @@ extension on Translations {
           'schedules.calendarRange' =>
             ({required Object from, required Object to}) => '${from} – ${to}',
           'schedules.calendarEmpty' => 'No upcoming payments in this period.',
+          'schedules.calendarExpenses' => 'Expenses in this period',
+          'schedules.calendarIncome' => 'Income in this period',
+          'schedules.calendarTransfers' => 'Transfers in this period',
           'schedules.aheadTotal' =>
             ({required Object date, required Object amount}) =>
                 'Planned payments until ${date} · ${amount}',
@@ -9172,12 +9184,12 @@ extension on Translations {
           'schedules.widget.open' => 'Open Birka to update',
           'settings.general' => 'General',
           'settings.language' => 'Language',
-          'settings.deviceLanguage' => 'Same as the device',
-          'settings.english' => 'English',
-          'settings.russian' => 'Русский',
           _ => null,
         } ??
         switch (path) {
+          'settings.deviceLanguage' => 'Same as the device',
+          'settings.english' => 'English',
+          'settings.russian' => 'Русский',
           'settings.baseCurrency' => 'Base currency',
           'settings.firstAccountCurrency' => 'First account',
           'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',

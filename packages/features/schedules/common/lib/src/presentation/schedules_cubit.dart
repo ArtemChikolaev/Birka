@@ -303,6 +303,23 @@ final class SchedulesLoaded extends SchedulesState {
   Iterable<Occurrence> get visibleOccurrences =>
       view.calendar(window).take(visibleCount);
 
+  /// Sum the whole window before pagination. Each transfer contributes once.
+  Map<TransactionKind, List<Money>> get calendarTotals {
+    final amounts = <TransactionKind, List<Money>>{};
+    for (final occurrence in view.calendar(window)) {
+      final schedule = occurrence.schedule;
+      (amounts[schedule.kind] ??= []).add(schedule.amountOn(occurrence.on));
+    }
+    return {
+      for (final kind in const [
+        TransactionKind.expense,
+        TransactionKind.income,
+        TransactionKind.transfer,
+      ])
+        if (amounts[kind] case final values?) kind: sumByCurrency(values),
+    };
+  }
+
   /// Whether more dates can be revealed without changing the period.
   bool get hasMore => view.calendar(window).length > visibleCount;
 

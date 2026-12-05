@@ -201,13 +201,42 @@ void main() {
       await tester.tap(find.text('90 дней'));
       await tester.pumpAndSettle();
       expect(find.text(t.schedules.calendarEmpty), findsNothing);
+      expect(find.text(t.schedules.calendarExpenses), findsOneWidget);
+      expect(find.text(nb('90 000 ₽')), findsOneWidget);
       expect(find.text('Аренда'), findsNWidgets(3));
       await tester.tap(find.text('Аренда').first);
       expect(opened, ['rent']);
       await tester.tap(find.text('7 дней'));
       await tester.pumpAndSettle();
       expect(find.text(t.schedules.calendarEmpty), findsOneWidget);
+      expect(find.text(t.schedules.calendarExpenses), findsNothing);
       expect(find.text('ВСЕ РЕГУЛЯРНЫЕ · 1'), findsOneWidget);
+    });
+
+    testWidgets('the eye hides calendar totals when the period changes', (
+      tester,
+    ) async {
+      final hidden = ValueNotifier(false);
+      addTearDown(hidden.dispose);
+      final repository = FakeSchedulesRepository()
+        ..schedules = [
+          schedule('rent', 'Аренда', 45000, boardToday.addDays(1)),
+        ];
+      await pump(
+        tester,
+        repository,
+        HiddenAmounts(notifier: hidden, child: page()),
+      );
+      expect(find.text(nb('45 000 ₽')), findsOneWidget);
+      hidden.value = true;
+      await tester.pumpAndSettle();
+      expect(find.text(nb('45 000 ₽')), findsNothing);
+      await tester.tap(find.text('90 дней'));
+      await tester.pumpAndSettle();
+      expect(find.text(nb('135 000 ₽')), findsNothing);
+      hidden.value = false;
+      await tester.pumpAndSettle();
+      expect(find.text(nb('135 000 ₽')), findsOneWidget);
     });
 
     testWidgets('a payment that waits is posted, and a toast says so', (

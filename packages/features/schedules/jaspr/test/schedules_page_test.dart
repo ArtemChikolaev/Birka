@@ -107,10 +107,14 @@ void main() {
     final calendar = _withClasses('schedules__section schedules__calendar');
     final rows = find.descendant(of: calendar, matching: find.tag('a'));
     expect(rows, findsNComponents(20));
+    expect(find.text(t.schedules.calendarExpenses), findsOneComponent);
+    expect(find.text(nb('4 200 ₽')), findsOneComponent);
     await click(t.app.more);
     expect(rows, findsNComponents(40));
+    expect(find.text(nb('4 200 ₽')), findsOneComponent);
     await click('7 дней');
     expect(rows, findsNothing);
+    expect(find.text(t.schedules.calendarExpenses), findsNothing);
     expect(find.text(t.schedules.calendarEmpty), findsOneComponent);
     await click('90 дней');
     expect(rows, findsNComponents(20));

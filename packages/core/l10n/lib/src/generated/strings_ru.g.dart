@@ -2548,6 +2548,12 @@ class _Translations$schedules$ru extends Translations$schedules$en {
   @override
   String get calendarEmpty => 'В этот период нет предстоящих платежей.';
   @override
+  String get calendarExpenses => 'Расходы за период';
+  @override
+  String get calendarIncome => 'Доходы за период';
+  @override
+  String get calendarTransfers => 'Переводы за период';
+  @override
   String aheadTotal({required Object date, required Object amount}) =>
       'По плану до ${date} · ${amount}';
   @override
@@ -7629,6 +7635,9 @@ extension on TranslationsRu {
             ({required Object from, required Object to}) => '${from} – ${to}',
           'schedules.calendarEmpty' =>
             'В этот период нет предстоящих платежей.',
+          'schedules.calendarExpenses' => 'Расходы за период',
+          'schedules.calendarIncome' => 'Доходы за период',
+          'schedules.calendarTransfers' => 'Переводы за период',
           'schedules.aheadTotal' =>
             ({required Object date, required Object amount}) =>
                 'По плану до ${date} · ${amount}',
@@ -8312,12 +8321,12 @@ extension on TranslationsRu {
           'schedules.widget.open' => 'Откройте Birka, чтобы обновить',
           'settings.general' => 'Основное',
           'settings.language' => 'Язык',
-          'settings.deviceLanguage' => 'Как на устройстве',
-          'settings.english' => 'English',
-          'settings.russian' => 'Русский',
           _ => null,
         } ??
         switch (path) {
+          'settings.deviceLanguage' => 'Как на устройстве',
+          'settings.english' => 'English',
+          'settings.russian' => 'Русский',
           'settings.baseCurrency' => 'Базовая валюта',
           'settings.firstAccountCurrency' => 'Первый счёт',
           'settings.ratesCredit' => 'Курсы ЦБ РФ в XML и JSON, API',
