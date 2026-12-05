@@ -37,6 +37,9 @@
   .totals .amount { text-align:right }
   .more { margin-top:var(--space-sm) }
   .all { margin-top:var(--space-lg) }
+  .search { display:flex; align-items:center; gap:var(--space-sm); margin:var(--space-sm) 0; padding:0 var(--space-md); min-height:var(--size-touch-target); border-radius:var(--radius-lg) }
+  .search input { flex:1; min-width:0; color:inherit; background:transparent; border:0; font:inherit }
+  .search button { background:none; color:inherit; border:0; min-width:var(--size-touch-target); min-height:var(--size-touch-target) }
   aside { display:none }
   @media(min-width:901px) {
     main { padding-top:40px } .back { display:none } h1 { font-size:30px }
@@ -52,7 +55,14 @@
   <div class="filters" role="group" aria-label="Тип платежа"><button data-kind>Все</button><button data-kind>Расходы</button><button data-kind>Доходы</button><button data-kind>Переводы</button></div>
   <ul id="totals" class="glass group totals"></ul>
   <div aria-live="polite" id="results"></div>
-  <h2 class="all">Все регулярные</h2><ul id="all" class="glass group"></ul>
+  <h2 class="all" aria-live="polite"></h2>
+  <div class="glass search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input aria-label="Название, категория или счёт" placeholder="Название, категория или счёт">
+    <button aria-label="Очистить поиск">×</button>
+  </div>
+  <p id="none" hidden>Таких регулярных платежей нет.</p>
+  <ul id="all" class="glass group"></ul>
 </section>
 <aside class="glass"><h2>Как это устроено</h2><ol><li>В день платежа Бирка предложит его провести или проведёт сама — как выбрано в платеже.</li><li>Если платёж придёт в выписке банка, Бирка не задвоит его.</li></ol></aside>
 </div></main>
@@ -128,9 +138,22 @@
       more.onclick=()=>{limit+=20;render()};
       document.querySelector('#results').append(more);
     }
-    document.querySelector('#all').innerHTML=chosen.map(r=>row(r)).join('');
+    directory();
   }
   document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{if(days!==Number(b.dataset.days)){days=Number(b.dataset.days);limit=20;render()}});
+  const input=document.querySelector('.search input'), clear=document.querySelector('.search button');
+  const key=s=>s.trim().toLowerCase().replaceAll('ё','е');
+  function directory(){
+    const words=key(input.value).split(/\s+/);
+    const matches=chosen.filter(([name,where])=>words.every(word=>key(name+' '+where).includes(word)));
+    document.querySelector('.all').textContent=(key(input.value)?'Найдено':'Все регулярные')+' · '+matches.length;
+    document.querySelector('#none').hidden=matches.length!==0;
+    document.querySelector('#all').innerHTML=matches.map(r=>row(r)).join('');
+    clear.hidden=!input.value;
+  }
+  input.oninput=directory;
+  clear.onclick=()=>{input.value='';directory();input.focus()};
+  if(location.hash==='#search'){days=7;input.value='подписки'}
   render();
 </script>
 </html>

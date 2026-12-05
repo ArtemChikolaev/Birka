@@ -73,7 +73,11 @@
      The calendar starts with all kinds. Selecting expenses, income or
      transfers filters dates and totals before pagination. Changing either
      filter keeps the other and resets pagination. Waiting payments and
-     the directory stay complete.
+     the directory are independent of these filters. A separate search in
+     the directory matches all words across payment name, category and
+     account names (both ends of a transfer), ignoring case and treating
+     ё as е. It preserves the directory order and lives only in the open
+     page. Waiting payments, calendar totals and forecasts stay unchanged.
      The calendar reveals 20 occurrences at a time, in date order. Totals
      cover every occurrence in the selected window, using the amount due
      on each date, including salary advances. Group by kind and original

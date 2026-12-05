@@ -117,6 +117,7 @@ class SchedulesPage extends StatelessWidget {
     final colors = BirkaColors.of(context);
     final styles = BirkaTextStyles.of(context);
     const mask = HiddenAmounts.mask;
+    final directory = state.directory;
     return [
       // A payment that was posted or skipped closes, and the list moves up;
       // one that a statement brought today says so in its place.
@@ -153,50 +154,84 @@ class SchedulesPage extends StatelessWidget {
         ],
       ),
       SectionLabel(
-        t.schedules.section(
-          title: t.schedules.all,
-          count: formatCount(view.schedules.length),
-        ),
+        state.directoryTitle(directory.length),
         color: colors.textMuted,
       ),
       const SizedBox(height: BirkaTokens.spaceXs),
-      GlassListGroup(
-        children: [
-          for (final schedule in view.all)
-            GlassListRow(
-              key: ValueKey(schedule.id),
-              leading: ScheduleDot(view, schedule),
-              title: schedule.name,
-              subtitle:
-                  doneLine(schedule, view.today) ??
-                  scheduleLine(schedule, view.today),
-              // The next time of a payment that went through today must
-              // not be cut off by its amount.
-              subtitleLines: 2,
-              subtitleColor: _doneInk(context, view, schedule),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    mask(context, scheduleTotal(schedule)),
-                    style: styles.bodyStrong.copyWith(
-                      color: scheduleInk(context, schedule),
+      _DirectorySearch(initialQuery: state.directoryQuery),
+      const SizedBox(height: BirkaTokens.spaceXs),
+      if (directory.isEmpty)
+        Text(
+          t.schedules.noMatches,
+          style: styles.body.copyWith(color: colors.textMuted),
+        )
+      else
+        GlassListGroup(
+          key: ValueKey(state.directoryQuery),
+          children: [
+            for (final schedule in directory)
+              GlassListRow(
+                key: ValueKey(schedule.id),
+                leading: ScheduleDot(view, schedule),
+                title: schedule.name,
+                subtitle: state.directoryLine(schedule),
+                // The next time of a payment that went through today must
+                // not be cut off by its amount.
+                subtitleLines: state.searching ? 4 : 2,
+                subtitleColor: _doneInk(context, view, schedule),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      mask(context, scheduleTotal(schedule)),
+                      style: styles.bodyStrong.copyWith(
+                        color: scheduleInk(context, schedule),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: BirkaTokens.spaceXs),
-                  BirkaIcon(
-                    BirkaGlyph.chevron,
-                    size: 16,
-                    color: colors.textMuted,
-                  ),
-                ],
+                    const SizedBox(width: BirkaTokens.spaceXs),
+                    BirkaIcon(
+                      BirkaGlyph.chevron,
+                      size: 16,
+                      color: colors.textMuted,
+                    ),
+                  ],
+                ),
+                onTap: () => onOpen(schedule.id),
               ),
-              onTap: () => onOpen(schedule.id),
-            ),
-        ],
-      ),
+          ],
+        ),
     ];
   }
+}
+
+// The list can dispose the field when it scrolls off screen. Restore its
+// text from the same query that still filters the rows.
+class _DirectorySearch extends StatefulWidget {
+  const _DirectorySearch({required this.initialQuery});
+
+  final String initialQuery;
+
+  @override
+  State<_DirectorySearch> createState() => _DirectorySearchState();
+}
+
+class _DirectorySearchState extends State<_DirectorySearch> {
+  late final _controller = TextEditingController(text: widget.initialQuery);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GlassSearchField(
+    label: t.schedules.search,
+    hint: t.schedules.search,
+    clearLabel: t.schedules.clearSearch,
+    controller: _controller,
+    onChanged: context.read<SchedulesCubit>().searchDirectory,
+  );
 }
 
 class _Calendar extends StatelessWidget {

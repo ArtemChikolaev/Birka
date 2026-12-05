@@ -169,6 +169,40 @@ String scheduleWhere(SchedulesView view, Schedule schedule) {
   return category == null ? from : '$category · $from';
 }
 
+/// Directory rows and labels use the same account and category names as
+/// the calendar, including both sides of a transfer.
+extension ScheduleDirectory on SchedulesLoaded {
+  /// Whether the directory is narrowed by a non-blank query.
+  bool get searching => directoryQuery.trim().isNotEmpty;
+
+  /// Match each word anywhere in the payment details, keeping list order.
+  List<Schedule> get directory {
+    if (!searching) return view.all;
+    final words = searchKey(directoryQuery).split(RegExp(r'\s+'));
+    return view.all.where((schedule) {
+      final key = searchKey(
+        '${schedule.name} ${scheduleWhere(view, schedule)}',
+      );
+      return words.every(key.contains);
+    }).toList();
+  }
+
+  /// Count only the rows currently listed.
+  String directoryTitle(int count) => t.schedules.section(
+    title: searching ? t.schedules.matches : t.schedules.all,
+    count: formatCount(count),
+  );
+
+  /// Keep the next date or posting status visible alongside the match.
+  String directoryLine(Schedule schedule) {
+    final line =
+        doneLine(schedule, view.today) ?? scheduleLine(schedule, view.today);
+    if (!searching) return line;
+    final where = scheduleWhere(view, schedule);
+    return where.isEmpty ? line : '$line · $where';
+  }
+}
+
 /// What a time [on] of [schedule] is called: «Аванс» for the advance of a
 /// salary in halves, else the name of the payment.
 String occurrenceName(Schedule schedule, CivilDate on) =>

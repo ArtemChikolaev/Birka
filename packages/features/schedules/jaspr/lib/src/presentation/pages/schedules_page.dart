@@ -404,7 +404,7 @@ class _SchedulesPageState extends State<SchedulesPage> {
         _waiting(context, cubit, view, schedule),
       if (view.finds.isNotEmpty) _finds(context, cubit, view),
       _ahead(context, state),
-      _all(context, view),
+      _all(context, state),
     ];
   }
 
@@ -631,38 +631,49 @@ class _SchedulesPageState extends State<SchedulesPage> {
     );
   }
 
-  Component _all(BuildContext context, SchedulesView view) {
+  Component _all(BuildContext context, SchedulesLoaded state) {
+    final view = state.view;
+    final directory = state.directory;
     return section(classes: 'schedules__section', key: const ValueKey('all'), [
       SectionLabel(
-        t.schedules.section(
-          title: t.schedules.all,
-          count: formatCount(view.schedules.length),
-        ),
+        state.directoryTitle(directory.length),
       ),
-      GlassListGroup(
-        children: [
-          for (final schedule in view.all)
-            GlassListRow(
-              key: ValueKey(schedule.id),
-              leading: ScheduleDot(view, schedule),
-              title: schedule.name,
-              subtitle:
-                  doneLine(schedule, view.today) ??
-                  scheduleLine(schedule, view.today),
-              // The next time of a payment that went through today must not
-              // be cut off by its amount.
-              subtitleLines: 2,
-              subtitleColor: _doneColor(view, schedule),
-              trailing: span(classes: 'schedules__trail', [
-                span(classes: amountClasses(schedule.kind), [
-                  .text(HiddenAmounts.mask(context, scheduleTotal(schedule))),
+      GlassSearchField(
+        label: t.schedules.search,
+        hint: t.schedules.search,
+        clearLabel: t.schedules.clearSearch,
+        value: state.directoryQuery,
+        onChanged: context.read<SchedulesCubit>().searchDirectory,
+      ),
+      if (directory.isEmpty)
+        p(
+          classes: 'text-caption schedules__note',
+          attributes: const {'role': 'status'},
+          [.text(t.schedules.noMatches)],
+        )
+      else
+        GlassListGroup(
+          children: [
+            for (final schedule in directory)
+              GlassListRow(
+                key: ValueKey(schedule.id),
+                leading: ScheduleDot(view, schedule),
+                title: schedule.name,
+                subtitle: state.directoryLine(schedule),
+                // The next time of a payment that went through today must not
+                // be cut off by its amount.
+                subtitleLines: state.searching ? 4 : 2,
+                subtitleColor: _doneColor(view, schedule),
+                trailing: span(classes: 'schedules__trail', [
+                  span(classes: amountClasses(schedule.kind), [
+                    .text(HiddenAmounts.mask(context, scheduleTotal(schedule))),
+                  ]),
+                  const BirkaIcon(BirkaGlyph.chevron),
                 ]),
-                const BirkaIcon(BirkaGlyph.chevron),
-              ]),
-              href: component.hrefOf(schedule.id),
-            ),
-        ],
-      ),
+                href: component.hrefOf(schedule.id),
+              ),
+          ],
+        ),
     ]);
   }
 
