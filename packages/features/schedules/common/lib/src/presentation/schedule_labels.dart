@@ -33,6 +33,18 @@ Map<ScheduleWindow, String> get scheduleWindowLabels => {
     window: t.schedules.calendarDays(n: window.days),
 };
 
+/// Use the same names as the operation history filters.
+Map<TransactionKind?, String> get calendarKindLabels => {
+  null: t.transactions.filterAll,
+  TransactionKind.expense: t.transactions.filterExpenses,
+  TransactionKind.income: t.transactions.filterIncome,
+  TransactionKind.transfer: t.transactions.filterTransfers,
+};
+
+/// Explain whether the empty result applies to all payments or one kind.
+String calendarEmptyLabel(TransactionKind? kind) =>
+    kind == null ? t.schedules.calendarEmpty : t.schedules.calendarKindEmpty;
+
 /// Labels distinguish calendar totals from the separate payday forecast.
 String calendarTotalLabel(TransactionKind kind) => switch (kind) {
   TransactionKind.expense => t.schedules.calendarExpenses,

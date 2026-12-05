@@ -70,6 +70,10 @@
      The calendar opens on 30 days. Its 7, 30 and 90-day windows count today
      and the last civil day displayed. A due occurrence awaiting confirmation
      stays above the calendar. An empty window keeps its period controls.
+     The calendar starts with all kinds. Selecting expenses, income or
+     transfers filters dates and totals before pagination. Changing either
+     filter keeps the other and resets pagination. Waiting payments and
+     the directory stay complete.
      The calendar reveals 20 occurrences at a time, in date order. Totals
      cover every occurrence in the selected window, using the amount due
      on each date, including salary advances. Group by kind and original

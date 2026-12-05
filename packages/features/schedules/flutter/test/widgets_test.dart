@@ -186,6 +186,32 @@ void main() {
       expect(opened, ['car']);
     });
 
+    testWidgets(
+      'filtering leaves waiting payments and the directory available',
+      (tester) async {
+        final repository = FakeSchedulesRepository()
+          ..schedules = [
+            schedule('rent', 'Аренда', 45000, boardToday, categoryId: 'home'),
+          ];
+        await pump(tester, repository, page());
+        Future<void> pick(String label) async {
+          await tester.ensureVisible(find.text(label));
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+
+        await pick('90 дней');
+        await pick('Доходы');
+        expect(find.text(t.schedules.calendarKindEmpty), findsOneWidget);
+        expect(find.text(t.schedules.calendarExpenses), findsNothing);
+        expect(find.text('ЖДЁТ ПОДТВЕРЖДЕНИЯ'), findsOneWidget);
+        expect(find.text('Аренда'), findsOneWidget);
+        await pick('Все');
+        expect(find.text(t.schedules.calendarExpenses), findsOneWidget);
+        expect(find.text('Аренда'), findsNWidgets(3));
+      },
+    );
+
     testWidgets('a quiet calendar can look further while today waits', (
       tester,
     ) async {
@@ -417,6 +443,8 @@ void main() {
         'down, and a toast says so', (tester) async {
       final repository = FakeSchedulesRepository()..history = boardFinds();
       await pump(tester, repository, page());
+      // Keep both section counts mounted throughout the sheet transition.
+      tester.view.physicalSize = const Size(780, 3200);
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       unawaited(
         navigator.push(

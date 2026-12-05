@@ -2548,6 +2548,8 @@ class _Translations$schedules$ru extends Translations$schedules$en {
   @override
   String get calendarEmpty => 'В этот период нет предстоящих платежей.';
   @override
+  String get calendarKindEmpty => 'В этот период нет платежей выбранного типа.';
+  @override
   String get calendarExpenses => 'Расходы за период';
   @override
   String get calendarIncome => 'Доходы за период';
@@ -7635,6 +7637,8 @@ extension on TranslationsRu {
             ({required Object from, required Object to}) => '${from} – ${to}',
           'schedules.calendarEmpty' =>
             'В этот период нет предстоящих платежей.',
+          'schedules.calendarKindEmpty' =>
+            'В этот период нет платежей выбранного типа.',
           'schedules.calendarExpenses' => 'Расходы за период',
           'schedules.calendarIncome' => 'Доходы за период',
           'schedules.calendarTransfers' => 'Переводы за период',
@@ -8320,10 +8324,10 @@ extension on TranslationsRu {
           'schedules.widget.newOperation' => 'Новая операция',
           'schedules.widget.open' => 'Откройте Birka, чтобы обновить',
           'settings.general' => 'Основное',
-          'settings.language' => 'Язык',
           _ => null,
         } ??
         switch (path) {
+          'settings.language' => 'Язык',
           'settings.deviceLanguage' => 'Как на устройстве',
           'settings.english' => 'English',
           'settings.russian' => 'Русский',

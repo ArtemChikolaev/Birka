@@ -290,23 +290,32 @@ final class SchedulesLoaded extends SchedulesState {
   const SchedulesLoaded(
     this.view, {
     this.window = ScheduleWindow.month,
+    this.calendarKind,
     this.visibleCount = scheduleCalendarPageSize,
   });
 
   /// The selected period on the regular payments page.
   final ScheduleWindow window;
 
+  /// The selected payment kind, or null for all payments.
+  final TransactionKind? calendarKind;
+
+  Iterable<Occurrence> get _matches {
+    final dates = view.calendar(window);
+    if (calendarKind == null) return dates;
+    return dates.where((it) => it.schedule.kind == calendarKind);
+  }
+
   /// How many occurrences may currently be shown.
   final int visibleCount;
 
   /// The visible rows of the selected calendar.
-  Iterable<Occurrence> get visibleOccurrences =>
-      view.calendar(window).take(visibleCount);
+  Iterable<Occurrence> get visibleOccurrences => _matches.take(visibleCount);
 
   /// Sum the whole window before pagination. Each transfer contributes once.
   Map<TransactionKind, List<Money>> get calendarTotals {
     final amounts = <TransactionKind, List<Money>>{};
-    for (final occurrence in view.calendar(window)) {
+    for (final occurrence in _matches) {
       final schedule = occurrence.schedule;
       (amounts[schedule.kind] ??= []).add(schedule.amountOn(occurrence.on));
     }
@@ -321,7 +330,7 @@ final class SchedulesLoaded extends SchedulesState {
   }
 
   /// Whether more dates can be revealed without changing the period.
-  bool get hasMore => view.calendar(window).length > visibleCount;
+  bool get hasMore => _matches.skip(visibleCount).isNotEmpty;
 
   /// What they show.
   final SchedulesView view;
@@ -359,6 +368,7 @@ class SchedulesCubit extends Cubit<SchedulesState> {
   Set<String>? _dismissed;
 
   ScheduleWindow _window = ScheduleWindow.month;
+  TransactionKind? _calendarKind;
   int _visibleCount = scheduleCalendarPageSize;
 
   /// Selects a calendar period and starts it on the first page.
@@ -366,6 +376,15 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     final current = state;
     if (current is! SchedulesLoaded || window == _window) return;
     _window = window;
+    _visibleCount = scheduleCalendarPageSize;
+    _emitView(current.view);
+  }
+
+  /// Narrows dates and totals together, keeping the selected period.
+  void selectCalendarKind(TransactionKind? kind) {
+    final current = state;
+    if (current is! SchedulesLoaded || kind == _calendarKind) return;
+    _calendarKind = kind;
     _visibleCount = scheduleCalendarPageSize;
     _emitView(current.view);
   }
@@ -378,8 +397,14 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     _emitView(current.view);
   }
 
-  void _emitView(SchedulesView view) =>
-      emit(SchedulesLoaded(view, window: _window, visibleCount: _visibleCount));
+  void _emitView(SchedulesView view) => emit(
+    SchedulesLoaded(
+      view,
+      window: _window,
+      calendarKind: _calendarKind,
+      visibleCount: _visibleCount,
+    ),
+  );
 
   /// Reads everything again after a failure.
   Future<void> retry() async {

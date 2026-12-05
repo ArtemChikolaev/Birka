@@ -112,6 +112,12 @@ void main() {
     await click(t.app.more);
     expect(rows, findsNComponents(40));
     expect(find.text(nb('4 200 ₽')), findsOneComponent);
+    await click('Переводы');
+    expect(rows, findsNothing);
+    expect(find.text(t.schedules.calendarKindEmpty), findsOneComponent);
+    expect(find.text(t.app.more), findsNothing);
+    await click('Все');
+    expect(rows, findsNComponents(20));
     await click('7 дней');
     expect(rows, findsNothing);
     expect(find.text(t.schedules.calendarExpenses), findsNothing);
