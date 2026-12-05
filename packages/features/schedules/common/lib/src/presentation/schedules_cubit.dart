@@ -291,11 +291,15 @@ final class SchedulesLoaded extends SchedulesState {
     this.view, {
     this.window = ScheduleWindow.month,
     this.calendarKind,
+    this.directoryQuery = '',
     this.visibleCount = scheduleCalendarPageSize,
   });
 
   /// The selected period on the regular payments page.
   final ScheduleWindow window;
+
+  /// Search text for the directory only, retained across ledger updates.
+  final String directoryQuery;
 
   /// The selected payment kind, or null for all payments.
   final TransactionKind? calendarKind;
@@ -369,6 +373,7 @@ class SchedulesCubit extends Cubit<SchedulesState> {
 
   ScheduleWindow _window = ScheduleWindow.month;
   TransactionKind? _calendarKind;
+  String _directoryQuery = '';
   int _visibleCount = scheduleCalendarPageSize;
 
   /// Selects a calendar period and starts it on the first page.
@@ -389,6 +394,14 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     _emitView(current.view);
   }
 
+  /// Search all regular payments without resetting the calendar.
+  void searchDirectory(String query) {
+    final current = state;
+    if (current is! SchedulesLoaded || query == _directoryQuery) return;
+    _directoryQuery = query;
+    _emitView(current.view);
+  }
+
   /// Reveals the next page of the selected calendar.
   void showMoreOccurrences() {
     final current = state;
@@ -402,6 +415,7 @@ class SchedulesCubit extends Cubit<SchedulesState> {
       view,
       window: _window,
       calendarKind: _calendarKind,
+      directoryQuery: _directoryQuery,
       visibleCount: _visibleCount,
     ),
   );

@@ -2579,6 +2579,14 @@ class _Translations$schedules$ru extends Translations$schedules$en {
   @override
   String get all => 'Все регулярные';
   @override
+  String get search => 'Название, категория или счёт';
+  @override
+  String get clearSearch => 'Очистить поиск';
+  @override
+  String get matches => 'Найдено';
+  @override
+  String get noMatches => 'Таких регулярных платежей нет.';
+  @override
   String get emptyTitle => 'Регулярных платежей пока нет';
   @override
   String get emptyText =>
@@ -7661,6 +7669,10 @@ extension on TranslationsRu {
             ({required Object title, required Object count}) =>
                 '${title} · ${count}',
           'schedules.all' => 'Все регулярные',
+          'schedules.search' => 'Название, категория или счёт',
+          'schedules.clearSearch' => 'Очистить поиск',
+          'schedules.matches' => 'Найдено',
+          'schedules.noMatches' => 'Таких регулярных платежей нет.',
           'schedules.emptyTitle' => 'Регулярных платежей пока нет',
           'schedules.emptyText' =>
             'Аренда, подписки, зарплата: добавьте их один раз, и Birka покажет месяц вперёд и сколько можно тратить в день.',
@@ -8320,13 +8332,13 @@ extension on TranslationsRu {
           'schedules.widget.noPayday' =>
             'Укажите день зарплаты — покажем, сколько можно',
           'schedules.widget.expense' => 'Расход',
+          _ => null,
+        } ??
+        switch (path) {
           'schedules.widget.income' => 'Доход',
           'schedules.widget.newOperation' => 'Новая операция',
           'schedules.widget.open' => 'Откройте Birka, чтобы обновить',
           'settings.general' => 'Основное',
-          _ => null,
-        } ??
-        switch (path) {
           'settings.language' => 'Язык',
           'settings.deviceLanguage' => 'Как на устройстве',
           'settings.english' => 'English',

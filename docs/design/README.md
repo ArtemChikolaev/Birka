@@ -277,6 +277,17 @@ Opening a payment and returning keeps both choices and visible rows.
 [Phone preview](mockups/43-schedule-calendar-phone.png) ·
 [Desktop preview](mockups/44-schedule-calendar-web.png)
 
+### Find a regular payment
+
+Search **All regular payments** by name, category or account, including either
+side of a transfer. Words can match across fields in any order. The count and
+rows follow the query, even for payments outside the calendar. Clear the
+field to restore the directory without changing the calendar.
+
+[Interactive search](mockups/schedule-calendar.html#search) ·
+[Phone preview](mockups/47-payment-search-phone.png) ·
+[Desktop preview](mockups/48-payment-search-web.png)
+
 ### Daily totals in reports
 
 In **Reports**, the daily breakdown shows the three latest dates with expenses

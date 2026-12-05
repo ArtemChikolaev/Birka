@@ -3013,6 +3013,18 @@ class Translations$schedules$en {
   /// en: 'All regular payments'
   String get all => 'All regular payments';
 
+  /// en: 'Name, category or account'
+  String get search => 'Name, category or account';
+
+  /// en: 'Clear search'
+  String get clearSearch => 'Clear search';
+
+  /// en: 'Matches'
+  String get matches => 'Matches';
+
+  /// en: 'No regular payments match this search.'
+  String get noMatches => 'No regular payments match this search.';
+
   /// en: 'No regular payments yet'
   String get emptyTitle => 'No regular payments yet';
 
@@ -8573,6 +8585,10 @@ extension on Translations {
             ({required Object title, required Object count}) =>
                 '${title} · ${count}',
           'schedules.all' => 'All regular payments',
+          'schedules.search' => 'Name, category or account',
+          'schedules.clearSearch' => 'Clear search',
+          'schedules.matches' => 'Matches',
+          'schedules.noMatches' => 'No regular payments match this search.',
           'schedules.emptyTitle' => 'No regular payments yet',
           'schedules.emptyText' =>
             'Rent, subscriptions, salary: add them once, and Birka shows the month ahead and how much you can spend a day.',
@@ -9184,13 +9200,13 @@ extension on Translations {
           'schedules.widget.noPayday' =>
             'Set your payday to see what you can spend',
           'schedules.widget.expense' => 'Expense',
+          _ => null,
+        } ??
+        switch (path) {
           'schedules.widget.income' => 'Income',
           'schedules.widget.newOperation' => 'New operation',
           'schedules.widget.open' => 'Open Birka to update',
           'settings.general' => 'General',
-          _ => null,
-        } ??
-        switch (path) {
           'settings.language' => 'Language',
           'settings.deviceLanguage' => 'Same as the device',
           'settings.english' => 'English',

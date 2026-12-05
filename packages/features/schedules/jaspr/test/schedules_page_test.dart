@@ -84,6 +84,31 @@ void main() {
     );
   });
 
+  testComponents(
+    'directory search keeps the calendar and matching edit links',
+    (tester) async {
+      await pump(tester, FakeSchedulesRepository());
+      GlassSearchField field() =>
+          find.byType(GlassSearchField).evaluate().single.component
+              as GlassSearchField;
+      field().onChanged('дом арен');
+      await tester.pump();
+      expect(find.text('Найдено · 1'), findsOneComponent);
+      expect(find.text('Аренда'), findsNComponents(2));
+      expect(find.text('Интернет'), findsOneComponent);
+      field().onChanged('авто');
+      await tester.pump();
+      expect(_hrefOf('Страховка авто'), 'schedules/#car');
+      field().onChanged('нет совпадений');
+      await tester.pump();
+      expect(find.text(t.schedules.noMatches), findsOneComponent);
+      expect(find.text(t.schedules.calendarExpenses), findsOneComponent);
+      field().onChanged('');
+      await tester.pump();
+      expect(find.text('Все регулярные · 6'), findsOneComponent);
+    },
+  );
+
   testComponents('shows later dates and expands a long calendar', (
     tester,
   ) async {

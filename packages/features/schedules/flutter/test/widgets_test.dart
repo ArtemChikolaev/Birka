@@ -212,6 +212,28 @@ void main() {
       },
     );
 
+    testWidgets(
+      'directory search opens a distant payment and clears in place',
+      (tester) async {
+        await pump(tester, FakeSchedulesRepository(), page());
+        final field = find.byType(EditableText);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, 'авто');
+        await tester.pumpAndSettle();
+        expect(find.text('НАЙДЕНО · 1'), findsOneWidget);
+        final car = find.text('Страховка авто');
+        await tester.ensureVisible(car);
+        await tester.tap(car);
+        expect(opened, ['car']);
+        await tester.enterText(field, 'несуществующий');
+        await tester.pumpAndSettle();
+        expect(find.text(t.schedules.noMatches), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel(t.schedules.clearSearch));
+        await tester.pumpAndSettle();
+        expect(find.text('ВСЕ РЕГУЛЯРНЫЕ · 6'), findsOneWidget);
+      },
+    );
+
     testWidgets('a quiet calendar can look further while today waits', (
       tester,
     ) async {
@@ -345,10 +367,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.text('нашли в выписке · следующий 17 декабря'),
-        findsOneWidget,
+      final status = find.text('нашли в выписке · следующий 17 декабря');
+      await tester.scrollUntilVisible(
+        status,
+        300,
+        scrollable: find.byType(Scrollable).first,
       );
+      expect(status, findsOneWidget);
     });
 
     testWidgets('names the advance and shows the salary of a month', (

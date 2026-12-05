@@ -22,6 +22,10 @@ leftAfterPaydayAdvance: By the salary on $date your accounts will hold ≈ $amou
 leftAfterMonthAdvance: By the end of the month your accounts will hold ≈ $amount with the advance, before everyday spending.
 section: "$title · $count"
 all: All regular payments
+search: Name, category or account
+clearSearch: Clear search
+matches: Matches
+noMatches: No regular payments match this search.
 emptyTitle: No regular payments yet
 emptyText: "Rent, subscriptions, salary: add them once, and Birka shows the month ahead and how much you can spend a day."
 emptyAdd: Add a payment
