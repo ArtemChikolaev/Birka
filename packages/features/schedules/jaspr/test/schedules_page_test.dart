@@ -109,6 +109,34 @@ void main() {
     },
   );
 
+  testComponents(
+    'account selection narrows calendar links and keeps the directory',
+    (tester) async {
+      await pump(
+        tester,
+        FakeSchedulesRepository(
+          schedules: [
+            ...boardSchedules(),
+            savingsTransfer(boardToday.addDays(1)),
+          ],
+        ),
+      );
+      BirkaSelect<String?> picker() =>
+          find.byType(BirkaSelect<String?>).evaluate().single.component
+              as BirkaSelect<String?>;
+      picker().onChanged('savings');
+      await tester.pump();
+      expect(picker().selected, 'savings');
+      expect(find.text(t.schedules.calendarExpenses), findsNothing);
+      expect(find.text(t.schedules.calendarTransfers), findsOneComponent);
+      expect(_hrefOf('Аренда'), 'schedules/#rent');
+      expect(find.text('На счёт'), findsNComponents(2));
+      picker().onChanged(null);
+      await tester.pump();
+      expect(find.text(t.schedules.calendarExpenses), findsOneComponent);
+    },
+  );
+
   testComponents('shows later dates and expands a long calendar', (
     tester,
   ) async {

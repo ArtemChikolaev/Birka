@@ -18,6 +18,7 @@
   h2 { text-transform:uppercase; font-size:12px; letter-spacing:.07em; color:var(--color-text-muted) }
   .layout { margin-top:var(--space-xl) }
   .filters { flex-wrap:wrap; margin:var(--space-sm) 0 }
+  select { max-width:100%; padding:var(--space-sm) var(--space-md); color:var(--color-text); background:var(--color-surface-raised); border:1px solid var(--color-hairline); border-radius:var(--radius-lg); font:inherit; color-scheme:dark }
   button { font:inherit; cursor:pointer }
   .group { margin-top:var(--space-xs); padding:0 var(--space-md); list-style:none }
   .line { min-height:62px; padding:var(--space-xs) 0 }
@@ -53,6 +54,7 @@
   <div class="head"><h2>Календарь платежей</h2><span class="date" id="range"></span></div>
   <div class="filters" aria-label="Период"><button data-days="7">7 дней</button><button data-days="30">30 дней</button><button data-days="90">90 дней</button></div>
   <div class="filters" role="group" aria-label="Тип платежа"><button data-kind>Все</button><button data-kind>Расходы</button><button data-kind>Доходы</button><button data-kind>Переводы</button></div>
+  <select aria-label="Счёт"><option value="">Все счета</option></select>
   <ul id="totals" class="glass group totals"></ul>
   <div aria-live="polite" id="results"></div>
   <h2 class="all" aria-live="polite"></h2>
@@ -100,6 +102,13 @@
       });
     }
   }
+  const account=document.querySelector('select');
+  const accountsOf=r=>r[1].split(' · ').pop().split(' → ');
+  const accounts=new Set(chosen.flatMap(accountsOf));
+  for(const name of accounts) account.add(new Option(name+' · '+(name==='Долларовая'?'USD':'RUB'),name));
+  account.hidden=accounts.size<2;
+  if(location.hash==='#account') account.value='Копилка';
+  account.onchange=()=>{limit=20;render()};
   function render() {
     const end=new Date(start+(days-1)*86400000);
     document.querySelector('#range').textContent=stamp(new Date(start))+' – '+stamp(end);
@@ -114,7 +123,9 @@
       b.className='birka-chip'+(active?' birka-chip--selected':'');
       b.onclick=()=>{if(!active){selected=b.textContent;limit=20;render()}};
     });
-    const matches=chosen.filter(r=>selected==='Все'||(r[4]||'Расходы')===selected);
+    const matches=chosen.filter(r=>
+      (selected==='Все'||(r[4]||'Расходы')===selected) &&
+      (!account.value||accountsOf(r).includes(account.value)));
     const times=matches.flatMap(r=>r[3].map(p=>[r,date(p)])).filter(([,d])=>d>=start && d<=end).sort((a,b)=>a[1]-b[1]);
     const totals=document.querySelector('#totals');
     totals.hidden=times.length===0;
@@ -131,7 +142,7 @@
         [...sums].map(([currency,value])=>money(value,currency)).join('<br>')+'</span>';
       totals.append(item);
     }
-    document.querySelector('#results').innerHTML=times.length ? '<ul class="glass group">'+times.slice(0,limit).map(([r,d])=>row(r,d)).join('')+'</ul>' : (selected==='Все'?'<p>В этот период нет предстоящих платежей.</p>':'<p>В этот период нет платежей выбранного типа.</p>');
+    document.querySelector('#results').innerHTML=times.length ? '<ul class="glass group">'+times.slice(0,limit).map(([r,d])=>row(r,d)).join('')+'</ul>' : (account.value?'<p>За этот период по выбранным фильтрам нет платежей.</p>':selected==='Все'?'<p>В этот период нет предстоящих платежей.</p>':'<p>В этот период нет платежей выбранного типа.</p>');
     if(times.length>limit) {
       const more=document.createElement('button');
       more.className='more birka-chip'; more.textContent='Ещё';

@@ -12,6 +12,8 @@ calendarDays: $n days
 calendarRange: $from – $to
 calendarEmpty: No upcoming payments in this period.
 calendarKindEmpty: No payments of this type in this period.
+calendarAllAccounts: All accounts
+calendarFilteredEmpty: No payments match these filters in this period.
 calendarExpenses: Expenses in this period
 calendarIncome: Income in this period
 calendarTransfers: Transfers in this period

@@ -249,6 +249,9 @@ class _Calendar extends StatelessWidget {
     final styles = BirkaTextStyles.of(context);
     final note = styles.caption.copyWith(color: colors.textMuted);
     final rows = state.visibleOccurrences;
+    final accounts = state.showCalendarAccounts
+        ? calendarAccountLabels(view)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -277,12 +280,41 @@ class _Calendar extends StatelessWidget {
           onChanged: cubit.selectCalendarKind,
         ),
         const SizedBox(height: BirkaTokens.spaceXs),
+        if (accounts != null) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: BirkaChip(
+              label: accounts[state.calendarAccountId]!,
+              selected: state.calendarAccountId != null,
+              compact: true,
+              trailingGlyph: BirkaGlyph.chevron,
+              trailingTurns: 1,
+              onTap: () async {
+                final picked = await showChoiceSheet<String?>(
+                  context,
+                  title: t.schedules.account,
+                  choices: accounts.keys.toList(),
+                  selected: state.calendarAccountId,
+                  labelOf: (id) => accounts[id]!,
+                );
+                if (context.mounted && picked != null) {
+                  cubit.selectCalendarAccount(picked.$1);
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: BirkaTokens.spaceXs),
+        ],
         if (rows.isEmpty)
-          Text(calendarEmptyLabel(state.calendarKind), style: note)
+          Text(calendarEmptyLabel(state), style: note)
         else ...[
           LayoutBuilder(
             builder: (context, constraints) => GlassListGroup(
-              key: ValueKey((state.window, state.calendarKind)),
+              key: ValueKey((
+                state.window,
+                state.calendarKind,
+                state.calendarAccountId,
+              )),
               children: [
                 for (final group in state.calendarTotals.entries)
                   GlassListRow(
@@ -317,7 +349,12 @@ class _Calendar extends StatelessWidget {
           ),
           const SizedBox(height: BirkaTokens.spaceXs),
           GlassListGroup(
-            key: ValueKey((state.window, state.calendarKind, view.today)),
+            key: ValueKey((
+              state.window,
+              state.calendarKind,
+              state.calendarAccountId,
+              view.today,
+            )),
             children: [
               for (final it in rows)
                 GlassListRow(

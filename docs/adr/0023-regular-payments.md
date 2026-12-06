@@ -71,8 +71,12 @@
      and the last civil day displayed. A due occurrence awaiting confirmation
      stays above the calendar. An empty window keeps its period controls.
      The calendar starts with all kinds. Selecting expenses, income or
-     transfers filters dates and totals before pagination. Changing either
-     filter keeps the other and resets pagination. Waiting payments and
+     transfers filters dates and totals before pagination. When schedules
+     use multiple accounts, the calendar can also narrow by account.
+     Offer accounts from all schedules, independent of period and kind.
+     Match transfers on either end and count each occurrence once.
+     Keep an active choice until it no longer occurs in any schedule.
+     Changing a filter keeps the others and resets pagination. Waiting payments and
      the directory are independent of these filters. A separate search in
      the directory matches all words across payment name, category and
      account names (both ends of a transfer), ignoring case and treating

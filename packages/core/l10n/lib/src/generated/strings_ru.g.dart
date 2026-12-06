@@ -2550,6 +2550,11 @@ class _Translations$schedules$ru extends Translations$schedules$en {
   @override
   String get calendarKindEmpty => 'В этот период нет платежей выбранного типа.';
   @override
+  String get calendarAllAccounts => 'Все счета';
+  @override
+  String get calendarFilteredEmpty =>
+      'За этот период по выбранным фильтрам нет платежей.';
+  @override
   String get calendarExpenses => 'Расходы за период';
   @override
   String get calendarIncome => 'Доходы за период';
@@ -7647,6 +7652,9 @@ extension on TranslationsRu {
             'В этот период нет предстоящих платежей.',
           'schedules.calendarKindEmpty' =>
             'В этот период нет платежей выбранного типа.',
+          'schedules.calendarAllAccounts' => 'Все счета',
+          'schedules.calendarFilteredEmpty' =>
+            'За этот период по выбранным фильтрам нет платежей.',
           'schedules.calendarExpenses' => 'Расходы за период',
           'schedules.calendarIncome' => 'Доходы за период',
           'schedules.calendarTransfers' => 'Переводы за период',
@@ -8329,12 +8337,12 @@ extension on TranslationsRu {
           'schedules.widget.spentToday' => 'Потратили сегодня',
           'schedules.widget.spentTodayShort' => 'Потратили',
           'schedules.widget.today' => 'сегодня',
-          'schedules.widget.noPayday' =>
-            'Укажите день зарплаты — покажем, сколько можно',
-          'schedules.widget.expense' => 'Расход',
           _ => null,
         } ??
         switch (path) {
+          'schedules.widget.noPayday' =>
+            'Укажите день зарплаты — покажем, сколько можно',
+          'schedules.widget.expense' => 'Расход',
           'schedules.widget.income' => 'Доход',
           'schedules.widget.newOperation' => 'Новая операция',
           'schedules.widget.open' => 'Откройте Birka, чтобы обновить',

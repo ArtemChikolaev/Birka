@@ -2974,6 +2974,13 @@ class Translations$schedules$en {
   /// en: 'No payments of this type in this period.'
   String get calendarKindEmpty => 'No payments of this type in this period.';
 
+  /// en: 'All accounts'
+  String get calendarAllAccounts => 'All accounts';
+
+  /// en: 'No payments match these filters in this period.'
+  String get calendarFilteredEmpty =>
+      'No payments match these filters in this period.';
+
   /// en: 'Expenses in this period'
   String get calendarExpenses => 'Expenses in this period';
 
@@ -8563,6 +8570,9 @@ extension on Translations {
           'schedules.calendarEmpty' => 'No upcoming payments in this period.',
           'schedules.calendarKindEmpty' =>
             'No payments of this type in this period.',
+          'schedules.calendarAllAccounts' => 'All accounts',
+          'schedules.calendarFilteredEmpty' =>
+            'No payments match these filters in this period.',
           'schedules.calendarExpenses' => 'Expenses in this period',
           'schedules.calendarIncome' => 'Income in this period',
           'schedules.calendarTransfers' => 'Transfers in this period',
@@ -9197,12 +9207,12 @@ extension on Translations {
           'schedules.widget.spentToday' => 'Spent today',
           'schedules.widget.spentTodayShort' => 'Spent',
           'schedules.widget.today' => 'today',
-          'schedules.widget.noPayday' =>
-            'Set your payday to see what you can spend',
-          'schedules.widget.expense' => 'Expense',
           _ => null,
         } ??
         switch (path) {
+          'schedules.widget.noPayday' =>
+            'Set your payday to see what you can spend',
+          'schedules.widget.expense' => 'Expense',
           'schedules.widget.income' => 'Income',
           'schedules.widget.newOperation' => 'New operation',
           'schedules.widget.open' => 'Open Birka to update',

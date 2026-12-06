@@ -141,6 +141,64 @@ void main() {
     });
   });
 
+  test(
+    'account matches either transfer end before totals and pagination',
+    () async {
+      final transfer = savingsTransfer(boardToday.addDays(1));
+      final bills = [
+        for (var i = 0; i < 21; i++)
+          schedule('bill-$i', 'Bill', 10, boardToday.addDays(1)),
+      ];
+      final repository = FakeSchedulesRepository(
+        schedules: [...bills, transfer],
+      );
+      final cubit = SchedulesCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.stream.firstWhere((s) => s is SchedulesLoaded);
+      SchedulesLoaded state() => cubit.state as SchedulesLoaded;
+      cubit
+        ..selectWindow(ScheduleWindow.week)
+        ..searchDirectory('Bill')
+        ..selectCalendarAccount('card')
+        ..showMoreOccurrences();
+      expect(state().visibleOccurrences, hasLength(22));
+      expect(state().calendarTotals[TransactionKind.transfer], [rub(100)]);
+      expect(calendarAccountLabels(state().view).keys, [
+        null,
+        'card',
+        'savings',
+      ]);
+      cubit.selectCalendarAccount('savings');
+      expect(state().visibleCount, scheduleCalendarPageSize);
+      expect(state().visibleOccurrences.single.schedule, transfer);
+      expect(state().hasMore, isFalse);
+      expect(state().calendarTotals, {
+        TransactionKind.transfer: [rub(100)],
+      });
+      expect(state().directory, hasLength(21));
+      cubit.selectCalendarKind(TransactionKind.expense);
+      expect(state().visibleOccurrences, isEmpty);
+      expect(state().calendarTotals, isEmpty);
+      expect(state().calendarAccountId, 'savings');
+
+      final updated = cubit.stream.firstWhere(
+        (s) => s is SchedulesLoaded && !s.view.all.contains(transfer),
+      );
+      repository
+        ..schedules = bills
+        ..changed();
+      await updated;
+      expect(state().calendarAccountId, isNull);
+      expect(state().showCalendarAccounts, isFalse);
+      expect(state().window, ScheduleWindow.week);
+      expect(state().calendarKind, TransactionKind.expense);
+      expect(state().hasMore, isTrue);
+      expect(state().calendarTotals, {
+        TransactionKind.expense: [rub(210)],
+      });
+    },
+  );
+
   test('the full window is counted before pagination and safely capped', () {
     final view = viewOn(boardToday, [
       for (var i = 0; i < 21; i++)

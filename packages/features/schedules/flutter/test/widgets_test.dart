@@ -234,6 +234,38 @@ void main() {
       },
     );
 
+    testWidgets('pick a transfer destination and return to all accounts', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        FakeSchedulesRepository(
+          schedules: [
+            ...boardSchedules(),
+            savingsTransfer(boardToday.addDays(1)),
+          ],
+        ),
+        page(),
+      );
+      Future<void> tap(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(t.schedules.calendarAllAccounts);
+      await tap('Накопительный · RUB');
+      expect(find.text(t.schedules.calendarTransfers), findsOneWidget);
+      expect(find.text(t.schedules.calendarExpenses), findsNothing);
+      await tap('Расходы');
+      expect(find.text(t.schedules.calendarFilteredEmpty), findsOneWidget);
+      await tap('Накопительный · RUB');
+      await tap(t.schedules.calendarAllAccounts);
+      expect(find.text(t.schedules.calendarExpenses), findsOneWidget);
+      expect(find.text(t.schedules.calendarTransfers), findsNothing);
+    });
+
     testWidgets('a quiet calendar can look further while today waits', (
       tester,
     ) async {

@@ -12,6 +12,8 @@ calendarDays: $n дней
 calendarRange: $from – $to
 calendarEmpty: В этот период нет предстоящих платежей.
 calendarKindEmpty: В этот период нет платежей выбранного типа.
+calendarAllAccounts: Все счета
+calendarFilteredEmpty: За этот период по выбранным фильтрам нет платежей.
 calendarExpenses: Расходы за период
 calendarIncome: Доходы за период
 calendarTransfers: Переводы за период

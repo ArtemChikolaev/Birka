@@ -41,9 +41,24 @@ Map<TransactionKind?, String> get calendarKindLabels => {
   TransactionKind.transfer: t.transactions.filterTransfers,
 };
 
-/// Explain whether the empty result applies to all payments or one kind.
-String calendarEmptyLabel(TransactionKind? kind) =>
-    kind == null ? t.schedules.calendarEmpty : t.schedules.calendarKindEmpty;
+/// Calendar controls use account ids even when two accounts share a name.
+Map<String?, String> calendarAccountLabels(SchedulesView view) => {
+  null: t.schedules.calendarAllAccounts,
+  for (final account in view.calendarAccounts.values)
+    account.id: [
+      account.name,
+      if (account.lastDigits case final digits?) '•• $digits',
+      account.currency.code,
+    ].join(' · '),
+};
+
+/// Explain which filters apply when the calendar is empty.
+String calendarEmptyLabel(SchedulesLoaded state) {
+  if (state.calendarAccountId != null) return t.schedules.calendarFilteredEmpty;
+  return state.calendarKind == null
+      ? t.schedules.calendarEmpty
+      : t.schedules.calendarKindEmpty;
+}
 
 /// Labels distinguish calendar totals from the separate payday forecast.
 String calendarTotalLabel(TransactionKind kind) => switch (kind) {
