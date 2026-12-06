@@ -109,6 +109,20 @@ final class SchedulesView {
     for (final row in accounts) row.account.id: row.account,
   };
 
+  /// Accounts used by any rule, even outside the selected window.
+  late final Map<String, Account> calendarAccounts = () {
+    final ids = {
+      for (final schedule in schedules) ...[
+        schedule.accountId,
+        ?schedule.toAccountId,
+      ],
+    };
+    return {
+      for (final account in accountsById.values)
+        if (ids.contains(account.id)) account.id: account,
+    };
+  }();
+
   /// The payments that a statement brought today, with the import of the
   /// statement when the ledger still lists it.
   late final List<({Schedule schedule, LedgerImport? import})> found = () {
@@ -291,6 +305,7 @@ final class SchedulesLoaded extends SchedulesState {
     this.view, {
     this.window = ScheduleWindow.month,
     this.calendarKind,
+    this.calendarAccountId,
     this.directoryQuery = '',
     this.visibleCount = scheduleCalendarPageSize,
   });
@@ -304,10 +319,24 @@ final class SchedulesLoaded extends SchedulesState {
   /// The selected payment kind, or null for all payments.
   final TransactionKind? calendarKind;
 
+  /// An account on either side of a payment, or null for all accounts.
+  final String? calendarAccountId;
+
+  /// Keep the reset option available if only the selected account remains.
+  bool get showCalendarAccounts =>
+      calendarAccountId != null || view.calendarAccounts.length > 1;
+
   Iterable<Occurrence> get _matches {
     final dates = view.calendar(window);
-    if (calendarKind == null) return dates;
-    return dates.where((it) => it.schedule.kind == calendarKind);
+    final account = calendarAccountId;
+    if (calendarKind == null && account == null) return dates;
+    return dates.where((it) {
+      final schedule = it.schedule;
+      return (calendarKind == null || schedule.kind == calendarKind) &&
+          (account == null ||
+              schedule.accountId == account ||
+              schedule.toAccountId == account);
+    });
   }
 
   /// How many occurrences may currently be shown.
@@ -373,6 +402,7 @@ class SchedulesCubit extends Cubit<SchedulesState> {
 
   ScheduleWindow _window = ScheduleWindow.month;
   TransactionKind? _calendarKind;
+  String? _calendarAccountId;
   String _directoryQuery = '';
   int _visibleCount = scheduleCalendarPageSize;
 
@@ -394,6 +424,16 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     _emitView(current.view);
   }
 
+  /// Keep the period, kind and directory search while changing accounts.
+  void selectCalendarAccount(String? id) {
+    final current = state;
+    if (current is! SchedulesLoaded || id == _calendarAccountId) return;
+    if (id != null && !current.view.calendarAccounts.containsKey(id)) return;
+    _calendarAccountId = id;
+    _visibleCount = scheduleCalendarPageSize;
+    _emitView(current.view);
+  }
+
   /// Search all regular payments without resetting the calendar.
   void searchDirectory(String query) {
     final current = state;
@@ -410,15 +450,23 @@ class SchedulesCubit extends Cubit<SchedulesState> {
     _emitView(current.view);
   }
 
-  void _emitView(SchedulesView view) => emit(
-    SchedulesLoaded(
-      view,
-      window: _window,
-      calendarKind: _calendarKind,
-      directoryQuery: _directoryQuery,
-      visibleCount: _visibleCount,
-    ),
-  );
+  void _emitView(SchedulesView view) {
+    if (_calendarAccountId != null &&
+        !view.calendarAccounts.containsKey(_calendarAccountId)) {
+      _calendarAccountId = null;
+      _visibleCount = scheduleCalendarPageSize;
+    }
+    emit(
+      SchedulesLoaded(
+        view,
+        window: _window,
+        calendarKind: _calendarKind,
+        calendarAccountId: _calendarAccountId,
+        directoryQuery: _directoryQuery,
+        visibleCount: _visibleCount,
+      ),
+    );
+  }
 
   /// Reads everything again after a failure.
   Future<void> retry() async {

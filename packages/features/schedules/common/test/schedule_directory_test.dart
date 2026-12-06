@@ -1,4 +1,3 @@
-import 'package:ledger/ledger.dart';
 import 'package:schedules_common/schedules_common.dart';
 import 'package:schedules_common/testing.dart';
 import 'package:test/test.dart';
@@ -32,19 +31,7 @@ void main() {
   test(
     'both transfer accounts match and live changes keep the query',
     () async {
-      final transfer = Schedule(
-        id: 'save',
-        name: 'На счёт',
-        kind: TransactionKind.transfer,
-        accountId: 'card',
-        toAccountId: 'savings',
-        amount: rub(100),
-        every: ScheduleEvery.month,
-        day: boardToday.day,
-        next: boardToday,
-        onDay: ScheduleOnDay.ask,
-        reminder: ScheduleReminder.none,
-      );
+      final transfer = savingsTransfer(boardToday);
       final repository = FakeSchedulesRepository(
         schedules: [transfer, ...boardSchedules()],
       );

@@ -559,11 +559,21 @@ class _SchedulesPageState extends State<SchedulesPage> {
               onTap: () => cubit.selectCalendarKind(entry.key),
             ),
         ]),
+        if (state.showCalendarAccounts)
+          div(classes: 'schedules__filters', [
+            BirkaSelect<String?>(
+              label: t.schedules.account,
+              options: calendarAccountLabels(view),
+              selected: state.calendarAccountId,
+              onChanged: cubit.selectCalendarAccount,
+              pill: true,
+            ),
+          ]),
         if (rows.isEmpty)
           p(
             classes: 'text-caption schedules__note',
             attributes: const {'role': 'status'},
-            [.text(calendarEmptyLabel(state.calendarKind))],
+            [.text(calendarEmptyLabel(state))],
           )
         else ...[
           GlassListGroup(

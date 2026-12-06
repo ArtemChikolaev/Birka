@@ -61,6 +61,21 @@ Schedule schedule(
   reminder: ScheduleReminder.onDay,
 );
 
+/// A transfer from the card to savings.
+Schedule savingsTransfer(CivilDate next) => Schedule(
+  id: 'save',
+  name: 'На счёт',
+  kind: TransactionKind.transfer,
+  accountId: 'card',
+  toAccountId: 'savings',
+  amount: rub(100),
+  every: ScheduleEvery.month,
+  day: next.day,
+  next: next,
+  onDay: ScheduleOnDay.ask,
+  reminder: ScheduleReminder.none,
+);
+
 /// The payments of the boards.
 List<Schedule> boardSchedules() => [
   schedule(
